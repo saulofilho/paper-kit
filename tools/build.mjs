@@ -42,7 +42,15 @@ const family = a => a.family || a.literal || '';
 const initials = g => (g || '').split(/[\s.]+/).filter(Boolean).map(p => p.split('-').map(q => q[0] + '.').join('-')).join(' ');
 const MES = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
 const MON = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
-const pages = p => p ? String(p).replace(/\s*(--?|–)\s*/g, STYLE === 'abnt' ? '-' : '–') : '';
+// a range: "526-534", "526--534", "526–534"; pages that hold a hyphen ("26-11 – 26-15") keep it when the range
+// is written with an en dash, a double hyphen or a spaced hyphen
+const pages = p => {
+  if (!p) return '';
+  const d = STYLE === 'abnt' ? '-' : '–', s = String(p);
+  const sep = s.match(/\s*(?:–|--)\s*|\s+-\s+/);
+  if (sep) return s.split(sep[0]).map(x => x.trim()).join(d);
+  return (s.match(/-/g) || []).length === 1 ? s.replace('-', d) : s;
+};
 
 // author-year labels, with a/b suffixes for the same name(s) and year
 const nameKey = r => authorsOf(r).map(family).join('|');
