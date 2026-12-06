@@ -14,7 +14,9 @@ node, python3, Chrome and (for page review on macOS) swift.
 |---|---|
 | `tools/build.mjs <src.html> [-o index.html] [--refs refs.json] [--style acm\|abnt]` | citations, figure/table numbers and captions, reference list, abstract length; copies `profiles/<style>/paper.css` beside the output |
 | `tools/paper-pdf.mjs <index.html> <out.pdf>` | prints with the CSS page size; reports pages, broken images, script errors |
-| `tools/pdf-pages.swift <pdf> <dir> [scale]` / `--text` | renders pages to PNG to look at them; or prints the text |
+| `tools/pdf-pages.swift <pdf> <dir> [scale]` / `--text` / `--gaps [%]` | renders pages to PNG to look at them; prints the text; or reports blank column feet and bands (a figure that jumped a page), exit 1 |
+| `tools/check-numbers.mjs <index.html> [--source log]... [--ints]` | lists every decimal in the text that `fig/numbers.json` and the `--source` files do not hold (rounding allowed), exit 1 |
+| `tools/shot.mjs <url\|file> <out.png> [--selector css] [--scale 2] [--eval js]` | screenshots a page or the box around the elements a selector matches, for figures of the project's own UI |
 | `tools/doi.mjs <refs.json> <doi>...` | adds references from doi.org as CSL-JSON |
 | `tools/figures.py` | SVG helpers: `Fig`, `bars`, `lines`, `nice_axis`, `save_numbers` |
 | `templates/*.src.html` | `system`, `method-gallery`, `technique` (ACM, after three Sims papers); `abnt-artigo` (NBR 6022) |
@@ -39,6 +41,8 @@ Source markup: `[@key]`, `[@key, p. 15]`, `[@a; @b]` parenthetical; `[!@key]` na
 3. **Figures by script.** `docs/paper/figures.py` (or `tools/paper_figures.py`) imports `figures.py` from the kit,
    reads the project's files, writes `docs/paper/fig/*.svg` and `fig/numbers.json`. No hand-drawn numbers.
    One column ≈ 340 px wide; a wide figure ≈ 680 px. One accent colour + grey.
+   Screenshots of the project's own interface: `node <kit>/tools/shot.mjs <url> fig/x.png --selector '<css>'`
+   (a selector, not pixel offsets, so the figure survives layout changes; `--eval` to open a panel first).
 4. **References.** `node <kit>/tools/doi.mjs docs/paper/refs.json <doi>...` for papers with DOIs; hand-write the
    rest as CSL-JSON (`type` book, article-journal, paper-conference, chapter, thesis, webpage, software; web pages
    need `accessed`). Fix publisher metadata by eye: capitals, ordinal typos, missing place, event name.
@@ -49,13 +53,17 @@ Source markup: `[@key]`, `[@key, p. 15]`, `[@a; @b]` parenthetical; `[!@key]` na
 6. **Build and print.**
    `node <kit>/tools/build.mjs docs/paper/paper.src.html && node <kit>/tools/paper-pdf.mjs docs/paper/index.html docs/paper/<name>-paper.pdf`
    Fix every `warn:` line (missing keys, uncited references, abstract length, URL without access date).
-   Add a `paper` target to the project's Makefile that runs figures → build → pdf.
-7. **Look at every page.** `swift <kit>/tools/pdf-pages.swift <pdf> <scratch>/pages 1.4`, then read each PNG.
+   Add a `paper` target to the project's Makefile that runs figures → build → pdf → check-numbers → --gaps.
+7. **Look at every page.** First `swift <kit>/tools/pdf-pages.swift <pdf> --gaps`: a page it names has a figure
+   that did not fit and left blank space; move the figure earlier or shrink it in `local.css`. Then
+   `swift <kit>/tools/pdf-pages.swift <pdf> <scratch>/pages 1.4` and read each PNG.
    Checklist: overlapping or cut labels; odd axis ticks; captions split from figures; code wider than the
    column; text tables right-aligned (use `class="l"`); widowed headings; empty pages; a figure that is
    too small to read; page numbers where the norm puts them (ACM foot centre; ABNT top right, 2 cm).
-8. **Verify numbers.** `--text` the PDF and check every number in it against `numbers.json` and the files from
-   step 2. Words like "every", "always", "approved" need a record.
+8. **Verify numbers.** `node <kit>/tools/check-numbers.mjs docs/paper/index.html --source <test log>...` lists
+   every decimal with no source; fix the text or add the measurement, never `--allow` a number you cannot
+   trace. `--ints` also checks whole numbers (counts); read those by hand. Words like "every", "always",
+   "approved" need a record.
 9. **Ship.** Link the paper from the README and the project site. Stage only your own files; if other sessions
    have uncommitted edits in a file you touched, stage your hunk alone (`git hash-object -w` +
    `git update-index --cacheinfo`). Commit only when the user asks; follow the project's branch rules.

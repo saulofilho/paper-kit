@@ -17,6 +17,20 @@ node tools/build.mjs docs/paper/paper.src.html
 node tools/paper-pdf.mjs docs/paper/index.html docs/paper/paper.pdf
 ```
 
+Checks, each exits 1 when it finds something (put them in the project's `make paper`):
+
+```bash
+node tools/check-numbers.mjs docs/paper/index.html --source build/test.log
+```
+
+```bash
+swift tools/pdf-pages.swift docs/paper/paper.pdf --gaps
+```
+
+The first lists every decimal in the text that `fig/numbers.json` and the logs do not hold. The second
+names pages where a figure jumped ahead and left a blank column foot. `node tools/shot.mjs <url> fig/ui.png
+--selector '.panel'` screenshots part of the project's own interface for a figure.
+
 The source is HTML with five markups the build resolves:
 
 | Write | ACM gives | ABNT gives |

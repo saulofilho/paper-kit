@@ -88,7 +88,7 @@ function citeNarrative(r) {   // "Sims and Smith" / "Sims e Smith"
   html = html.replace(/\{\{([\w.\-]+)\}\}/g, (m, key) => {
     const v = N && key.split('.').reduce((o, k) => (o == null ? o : o[k]), N);
     if (v == null || typeof v === 'object') { warn.push(`no number {{${key}}}` + (N ? '' : ` (no ${path.relative(process.cwd(), nf)})`)); return m; }
-    return esc(v);
+    return esc(typeof v === 'number' && v < 0 ? '−' + String(-v) : v);   // a real minus sign
   });
 }
 
