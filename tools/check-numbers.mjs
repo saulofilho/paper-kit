@@ -29,7 +29,8 @@ const ent = { nbsp: ' ', minus: '-', times: '×', ndash: '–', mdash: '—', am
 html = html.replace(/<!--[\s\S]*?-->/g, ' ')
   .replace(/<(script|style|code|pre)\b[\s\S]*?<\/\1>/gi, ' ')
   .replace(/<ol class="refs"[\s\S]*?<\/ol>/, ' ')
-  .replace(/<sup>([^<]*)<\/sup>/g, '^$1');
+  .replace(/<sup>([^<]*)<\/sup>/g, '^$1')
+  .replace(/(<h[1-6][^>]*>\s*)\d+(\.\d+)*\.?/gi, '$1');                          // hand-numbered headings: 3.1 Title
 let text = html.replace(/<[^>]+>/g, ' ')
   .replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)) : (ent[e] ?? ' '))
   .replace(/[−–]/g, '-').replace(/\s+/g, ' ');
