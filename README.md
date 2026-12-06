@@ -17,7 +17,7 @@ node tools/build.mjs docs/paper/paper.src.html
 node tools/paper-pdf.mjs docs/paper/index.html docs/paper/paper.pdf
 ```
 
-The source is HTML with four markups the build resolves:
+The source is HTML with five markups the build resolves:
 
 | Write | ACM gives | ABNT gives |
 |---|---|---|
@@ -25,6 +25,7 @@ The source is HTML with four markups the build resolves:
 | `[@sims1994, p. 15]` | [Sims 1994, p. 15] | (Sims, 1994, p. 15) |
 | `[!@sims1994]` | Sims [1994] | Sims (1994) |
 | `[#fig-tree]` | Figure 2 | Figura 2 |
+| `{{cpu.wasm_pct}}` | the value from `fig/numbers.json` | the same |
 
 `<ol class="refs"></ol>` becomes the reference list (only what is cited), from `refs.json` (CSL-JSON, the
 format Zotero and doi.org export). `node tools/doi.mjs refs.json 10.1145/192161.192167` adds one by DOI.

@@ -22,7 +22,7 @@ if (!argv.length || argv.includes('-h')) {
   process.exit(argv.length ? 0 : 2);
 }
 const opt = (name, def) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : def; };
-const src = argv.find((a, i) => !a.startsWith('-') && !['-o', '--refs', '--style'].includes(argv[i - 1]));
+const src = argv.find((a, i) => !a.startsWith('-') && !['-o', '--refs', '--style', '--numbers'].includes(argv[i - 1]));
 const dir = path.dirname(path.resolve(src));
 let html = fs.readFileSync(src, 'utf8');
 const metaStyle = (html.match(/<meta\s+name="paper-style"\s+content="([^"]+)"/) || [])[1];
@@ -77,6 +77,19 @@ function citeNarrative(r) {   // "Sims and Smith" / "Sims e Smith"
     return A.length > 1 ? A.slice(0, -1).map(esc).join(', ') + ' e ' + esc(A.at(-1)) : citeNames(r);
   }
   return citeNames(r);
+}
+
+// ---------------------------------------------------------------- numbers
+// {{key}} or {{a.b}} is replaced by that value from the figures' numbers.json (--numbers, default fig/numbers.json
+// beside the source), so numbers that change between runs (timings) stay equal in the text and the figures.
+{
+  const nf = opt('--numbers', path.join(dir, 'fig', 'numbers.json'));
+  const N = fs.existsSync(nf) ? JSON.parse(fs.readFileSync(nf, 'utf8')) : null;
+  html = html.replace(/\{\{([\w.\-]+)\}\}/g, (m, key) => {
+    const v = N && key.split('.').reduce((o, k) => (o == null ? o : o[k]), N);
+    if (v == null || typeof v === 'object') { warn.push(`no number {{${key}}}` + (N ? '' : ` (no ${path.relative(process.cwd(), nf)})`)); return m; }
+    return esc(v);
+  });
 }
 
 // ---------------------------------------------------------------- citations

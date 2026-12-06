@@ -21,6 +21,7 @@ node, python3, Chrome and (for page review on macOS) swift.
 
 Source markup: `[@key]`, `[@key, p. 15]`, `[@a; @b]` parenthetical; `[!@key]` narrative; `[#id]` for
 `<figure id>` / `<table id>`; `<ol class="refs"></ol>` is filled; `<h2 class="nonum">` skips numbering;
+`{{key}}` / `{{a.b}}` inserts a value from `fig/numbers.json` (use it for every number a re-run can change);
 `data-source="..."` on a figure or table gives the ABNT "Fonte"; `class="l"` left-aligns a text cell;
 `class="wide"` on a figure spans both ACM columns.
 
