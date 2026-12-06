@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="paper-style" content="ieee">
+<title>Paper Title</title>
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="local.css">
+</head>
+<!-- Template "ieee-conference": an IEEE conference paper (two columns, US Letter, Times 10 pt).
+     Abstract: 150–250 words, one paragraph, no citations; it sits in the first column with "Index Terms".
+     Sections I, II, III and subsections A, B, C are numbered by the profile. Citations are numbers in order of
+     first use: [@key] -> [1]; [@a; @b; @c] -> [1]–[3]; [@key, p. 15] -> [1, p. 15]; [!@key] -> Sims [1].
+     Figures: "Fig. 1." below; tables: "TABLE I" and the title above. class="wide" spans both columns.
+     A venue's own template and page limit come first. Delete these comments. -->
+<body>
+<article>
+<header>
+  <h1>Paper Title</h1>
+  <p class="byline">Author Name</p>
+  <p class="affil">Department, Organization, City, Country · email</p>
+  <p class="pdf-link"><a href="paper.pdf">PDF</a></p>
+</header>
+
+<div class="body">
+<section class="abstract">
+  <h2 class="nonum">Abstract</h2>
+  <p><!-- What was done, how, what was found, why it matters. --></p>
+  <p class="keywords"><b>Index Terms</b>—term one, term two, term three.</p>
+</section>
+
+<h2>Introduction</h2>
+<p><!-- The problem, earlier work [@key], the contributions. --></p>
+
+<h2>Method</h2>
+<h3>Setup</h3>
+<p>See [#fig-setup].</p>
+<figure id="fig-setup">
+  <img src="fig/setup.svg" alt="">
+  <figcaption>What the figure shows.</figcaption>
+</figure>
+
+<h2>Results</h2>
+<p>[#tab-results] lists the measurements.</p>
+<table id="tab-results">
+  <caption>What was measured</caption>
+  <thead><tr><th class="l">Case</th><th>Value</th></tr></thead>
+  <tbody><tr><td class="l">a</td><td>1</td></tr></tbody>
+</table>
+
+<h2>Conclusion</h2>
+<p></p>
+
+<h2 class="nonum">Acknowledgment</h2>
+<p></p>
+
+<h2 class="nonum">References</h2>
+<ol class="refs"></ol>
+</div>
+</article>
+</body>
+</html>

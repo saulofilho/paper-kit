@@ -1,37 +1,41 @@
 ---
 name: paper-kit
-description: Write a technical paper about one of the user's projects (SIGGRAPH/ACM style, or Brazilian ABNT article style), with figures drawn by script from the project's real data, printed to PDF from HTML, and checked page by page. Use when the user asks for a paper, artigo, technical paper, "paper like Karl Sims", an ABNT article, or a PDF write-up of a project's method and results.
+description: Write a technical paper about one of the user's projects (SIGGRAPH/ACM, IEEE conference, APA 7, or the Brazilian ABNT norms: article or academic work/TCC), with figures drawn by script from the project's real data, printed to PDF from HTML, and checked page by page. Use when the user asks for a paper, artigo, TCC, monografia, technical paper, "paper like Karl Sims", an ABNT, IEEE or APA paper, or a PDF write-up of a project's method and results.
 ---
 
 # paper-kit
 
-A paper is an HTML page (one column on screen, the norm's layout in print) built from a source file, a CSL-JSON
-reference list and SVG figures drawn by a script that reads the project's own files. Headless Chrome prints it.
+A paper is an HTML page (one column on screen, the norm's layout in print) built from a source file, a reference
+list (CSL-JSON or BibTeX) and SVG figures drawn by a script that reads the project's own files. Headless Chrome prints it.
 Kit path: the folder this file is in (`~/.claude/skills/paper-kit` links to it). No dependencies beyond
-node, python3, Chrome and (for page review on macOS) swift.
+node, python3 and Chrome (131 or later); page review needs poppler (`pdftoppm`) or, on macOS, swift.
 
 | Tool | Does |
 |---|---|
-| `tools/build.mjs <src.html> [-o index.html] [--refs refs.json] [--style acm\|abnt]` | citations, figure/table numbers and captions, reference list, abstract length; copies `profiles/<style>/paper.css` beside the output |
-| `tools/paper-pdf.mjs <index.html> <out.pdf>` | prints with the CSS page size; reports pages, broken images, script errors |
-| `tools/pdf-pages.swift <pdf> <dir> [scale]` / `--text` / `--gaps [%]` | renders pages to PNG to look at them; prints the text; or reports blank column feet and bands (a figure that jumped a page), exit 1 |
+| `tools/build.mjs <src.html> [-o index.html] [--refs refs.json\|refs.bib] [--style acm\|abnt\|ieee\|apa]` | citations, figure/table numbers and captions, reference list, sumário, abstract length; copies `profiles/<style>/paper.css` beside the output |
+| `tools/paper-pdf.mjs <index.html> <out.pdf>` | prints with the CSS page size and the norm's page numbers; an ABNT academic work twice, to put the pages in the sumário; reports pages, broken images, script errors |
+| `tools/pdf-pages.mjs <pdf> <dir> [scale]` / `--text` / `--gaps [%]` | renders pages to PNG to look at them; prints the text; or reports blank column feet and bands (a figure that jumped a page), exit 1. Poppler anywhere; `pdf-pages.swift` (same arguments, PDFKit) on a Mac without it |
+| `tools/bib.mjs <refs.bib>` | BibTeX/BibLaTeX → CSL-JSON (build.mjs also reads a `.bib` directly) |
 | `tools/check-numbers.mjs <index.html> [--source log]... [--ints]` | lists every decimal in the text that `fig/numbers.json` and the `--source` files do not hold (rounding allowed), exit 1 |
 | `tools/shot.mjs <url\|file> <out.png> [--selector css] [--scale 2] [--eval js]` | screenshots a page or the box around the elements a selector matches, for figures of the project's own UI |
 | `tools/doi.mjs <refs.json> <doi>...` | adds references from doi.org as CSL-JSON |
 | `tools/figures.py` | SVG helpers: `Fig`, `bars`, `lines`, `nice_axis`, `save_numbers` |
-| `templates/*.src.html` | `system`, `method-gallery`, `technique` (ACM, after three Sims papers); `abnt-artigo` (NBR 6022) |
+| `templates/*.src.html` | `system`, `method-gallery`, `technique` (ACM, after three Sims papers); `ieee-conference`; `apa-paper`; `abnt-artigo` (NBR 6022); `abnt-trabalho` (NBR 14724: TCC, monografia, dissertação, tese) |
 
 Source markup: `[@key]`, `[@key, p. 15]`, `[@a; @b]` parenthetical; `[!@key]` narrative; `[#id]` for
 `<figure id>` / `<table id>`; `<ol class="refs"></ol>` is filled; `<h2 class="nonum">` skips numbering;
 `{{key}}` / `{{a.b}}` inserts a value from `fig/numbers.json` (use it for every number a re-run can change);
-`data-source="..."` on a figure or table gives the ABNT "Fonte"; `class="l"` left-aligns a text cell;
-`class="wide"` on a figure spans both ACM columns.
+`data-source="..."` on a figure or table gives the ABNT "Fonte" or the APA "Note."; `class="l"` left-aligns a
+text cell; `class="wide"` on a figure spans both ACM or IEEE columns; `<nav class="sumario"></nav>` (ABNT academic
+work) becomes the table of contents with page numbers.
 
 ## Process
 
 1. **Choose the norm and the shape.** Ask only if the user has not said: ACM/SIGGRAPH (English, Letter, two
-   columns) or ABNT (Portuguese, A4, one column; check whether a journal's own template applies). Pick the shape
-   from what the work produced:
+   columns), IEEE conference (English, Letter, two columns, numbered references), APA 7 (English, Letter, one
+   column, double spaced), or ABNT (Portuguese, A4, one column: `abnt-artigo` for a journal article,
+   `abnt-trabalho` for a TCC or thesis). A venue's or institution's own template comes first. For ACM and IEEE,
+   pick the shape from what the work produced:
    - parts that combine into a working thing → `system` (Sims 1994, 8 pp.);
    - one idea applied to several cases, shown as pictures → `method-gallery` (Sims 1991, 10 pp.);
    - a set of operations plus making them fast → `technique` (Sims 1990, 9 pp.).
@@ -43,23 +47,30 @@ Source markup: `[@key]`, `[@key, p. 15]`, `[@a; @b]` parenthetical; `[!@key]` na
    One column ≈ 340 px wide; a wide figure ≈ 680 px. One accent colour + grey.
    Screenshots of the project's own interface: `node <kit>/tools/shot.mjs <url> fig/x.png --selector '<css>'`
    (a selector, not pixel offsets, so the figure survives layout changes; `--eval` to open a panel first).
-4. **References.** `node <kit>/tools/doi.mjs docs/paper/refs.json <doi>...` for papers with DOIs; hand-write the
-   rest as CSL-JSON (`type` book, article-journal, paper-conference, chapter, thesis, webpage, software; web pages
-   need `accessed`). Fix publisher metadata by eye: capitals, ordinal typos, missing place, event name.
-5. **Write** `docs/paper/paper.src.html` from the template. Abstract first (ACM 150–250 words; ABNT 100–250,
-   one paragraph, plus the English abstract). Introduction ends with checkable contributions. Every section
+4. **References.** `node <kit>/tools/doi.mjs docs/paper/refs.json <doi>...` for papers with DOIs; a `refs.bib`
+   exported from Zotero, Google Scholar or Overleaf works as it is (`node <kit>/tools/bib.mjs refs.bib > refs.json`
+   to edit it as CSL-JSON); hand-write the rest as CSL-JSON (`type` book, article-journal, paper-conference,
+   chapter, thesis, report, standard, legislation, software, webpage; web pages need `accessed`; a standard
+   has `number` "NBR 6023"; a law has `note` (the ementa), `container-title` (Diário Oficial), `section`, the
+   full date in `issued`). Fix publisher metadata by eye: capitals, ordinal typos, missing place, event name.
+5. **Write** `docs/paper/paper.src.html` from the template. Abstract first (ACM 150–250 words; IEEE 150–250;
+   APA up to 250; ABNT article 100–250 and academic work 150–500, one paragraph, plus the English abstract). Introduction ends with checkable contributions. Every section
    says what was measured and how. Limitations are honest. End with "Reproducing this paper": the commands.
    Project accents go in `local.css` (e.g. `:root{--accent:#b0141c}` and figure sizes), never in the profile.
 6. **Build and print.**
    `node <kit>/tools/build.mjs docs/paper/paper.src.html && node <kit>/tools/paper-pdf.mjs docs/paper/index.html docs/paper/<name>-paper.pdf`
    Fix every `warn:` line (missing keys, uncited references, abstract length, URL without access date).
    Add a `paper` target to the project's Makefile that runs figures → build → pdf → check-numbers → --gaps.
-7. **Look at every page.** First `swift <kit>/tools/pdf-pages.swift <pdf> --gaps`: a page it names has a figure
-   that did not fit and left blank space; move the figure earlier or shrink it in `local.css`. Then
-   `swift <kit>/tools/pdf-pages.swift <pdf> <scratch>/pages 1.4` and read each PNG.
+7. **Look at every page.** First `node <kit>/tools/pdf-pages.mjs <pdf> --gaps`: a page it names has a figure
+   that did not fit and left blank space; move the figure earlier or shrink it in `local.css`. (APA and the ABNT
+   academic work break pages on purpose: the title page, the pre-textual pages, the page before a new chapter or
+   the references are reported too; judge those by eye.) Then
+   `node <kit>/tools/pdf-pages.mjs <pdf> <scratch>/pages 1.4` and read each PNG.
    Checklist: overlapping or cut labels; odd axis ticks; captions split from figures; code wider than the
    column; text tables right-aligned (use `class="l"`); widowed headings; empty pages; a figure that is
-   too small to read; page numbers where the norm puts them (ACM foot centre; ABNT top right, 2 cm).
+   too small to read; page numbers where the norm puts them (ACM and IEEE foot centre; APA top right;
+   ABNT top right, 2 cm; academic work: none before the Introdução, which shows the count from the folha de
+   rosto); sumário pages equal to the pages shown.
 8. **Verify numbers.** `node <kit>/tools/check-numbers.mjs docs/paper/index.html --source <test log>...` lists
    every decimal with no source; fix the text or add the measurement, never `--allow` a number you cannot
    trace. `--ints` also checks whole numbers (counts); read those by hand. Words like "every", "always",
@@ -94,12 +105,34 @@ NBR 6028:2021 (abstract), NBR 14724:2011 (academic-work layout, used for the pag
   long quotes (more than three lines) in `<blockquote>`: 4 cm indent, 10 pt, single spacing;
 - sections: `1 INTRODUÇÃO` bold caps, `1.1 SEÇÃO` caps, `1.1.1 Seção` bold; Referências unnumbered, centred;
 - figures and tables: `Figura 1 – Título` above, `Fonte: …` below, 10 pt.
-Not verified against the norm texts (secondary sources only): NBR 6023:2025 details beyond ISSN becoming
-complementary for periodicals; whether 10520:2023 italicises `et al.`. When the user has access to the norm
+- academic work (`abnt-trabalho`, NBR 14724:2011): capa, folha de rosto, resumo, abstract, sumário (NBR 6027),
+  each on its own page; each primary section on a new page; pages counted from the folha de rosto, numbered from
+  the text on, top right 2 cm from the edges (CSS page margin boxes); the sumário's pages come from the PDF.
+Checked in December 2026 against university and library guides (several agree), not the norm texts: NBR
+10520:2023 writes `et al.` in italics (the kit does), and it is optional from four authors but must be used the
+same way throughout; NBR 6023:2025 writes the DOI as a full address (`DOI: https://doi.org/…`, the kit does),
+asks "Acesso em" only for content that can change (web pages; the kit warns only for those), makes ISSN
+complementary, and adds models for podcasts and social media posts (not in the kit). When the user has the norm
 PDF or the target journal's guide, check the output against it and fix the profile, not the paper.
+
+**IEEE (profile `ieee`).** Letter, two columns 0.25 in apart, Times 10 pt; title 24 pt; "Abstract—" and "Index
+Terms—" run in, bold, in the first column; sections `I. INTRODUCTION` in small caps, subsections `A. Italic`.
+Citations are numbers in order of first use: `[1]`, `[2], [5]`, `[3]–[6]`, `[1, p. 15]`, narrative `Sims [1]`.
+References in that order: `K. Sims, “Title,” in Proc…, 1994, pp. 15–22, doi: …`; journals with `vol.`, `no.`,
+`pp.` and the month; more than six authors: first + *et al.* Caption `Fig. 1.` below; `TABLE I` and the title in
+small caps above. Page numbers at the foot (a camera-ready copy usually has none: `--no-page-numbers`).
+
+**APA 7 (profile `apa`).** Letter, 1 in margins, Times 12 pt, double spacing, 0.5 in indent; a title page, the
+abstract on its own page, the references on a new page; page number top right. Headings unnumbered: level 1
+centred bold, 2 left bold, 3 left bold italic. Citations `(Sims, 1994)`, `(Sims & Smith, 2020)`,
+`(Lehman et al., 2020)` from three authors, narrative `Sims and Smith (2020)`, `(Sims, 1994, p. 15)`.
+References alphabetical, hanging indent: `Sims, K. (1994). Title. In <i>Proceedings</i> (pp. 15–22). ACM.
+https://doi.org/…`; up to 20 authors with `&`, then `…` and the last; "n.d." works before dated ones.
+`Figure 1` bold and the title in italic above the figure; `Note.` below.
 
 ## Adding a norm
 
-Copy `profiles/acm` to `profiles/<name>/paper.css`, add the citation and reference formats to `build.mjs`
-(`citeNames`, `citeNarrative`, a `<name>Ref` function, labels in `L`), add a template, and add the profile to
-`make sample`. IEEE (numbered `[1]`) and APA 7 are the likely next ones.
+Copy the closest profile to `profiles/<name>/paper.css`, add the name to `STYLES` in `build.mjs` with its
+citation form (`citeNames`, the citation replace), a `<name>Ref` function, its labels in `L` and its caption
+placement; add its page-number place to `paper-pdf.mjs`; add a template and a sample, and add it to
+`make sample` (and to `GAPS` if its pages are not broken on purpose). Vancouver and Chicago are the likely next.

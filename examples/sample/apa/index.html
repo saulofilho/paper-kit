@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-style="apa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="paper-style" content="apa">
+<title>Three Shapes of a Technical Paper</title>
+<link rel="stylesheet" href="paper.css">
+</head>
+<body>
+<article>
+<header>
+  <h1>Three Shapes of a Technical Paper</h1>
+  <p class="byline">paper-kit sample</p>
+  <p class="affil">A test page for the APA profile</p>
+  <p class="pdf-link"><a href="paper.pdf">PDF</a></p>
+</header>
+
+<section class="abstract">
+  <h2>Abstract</h2>
+  <p>A technical paper has a shape before it has a subject. This sample reads three papers by Karl Sims and names
+  the shape of each: a system described part by part (Sims, 1994b), one method carried across several domains with a
+  gallery of results (Sims, 1991), and a technique written as a small language and then made fast (Sims, 1990). The
+  three are between eight and ten pages long. They differ most in how they use figures: the 1991 paper has 21
+  figure captions, about twice as many as the other two, because a gallery is its result. paper-kit turns each shape
+  into a template, prints it from HTML with headless Chrome, and formats citations and references for the APA style
+  used here, ACM, IEEE or the Brazilian ABNT norms. The sample exists to test the kit: every citation, figure number,
+  table and reference on this page was produced by the build, not typed.</p>
+  <p class="keywords"><b>Keywords:</b> technical writing, paper structure, SIGGRAPH, typesetting.</p>
+</section>
+
+<div class="body">
+<h2>Introduction</h2>
+<p>Sims (1994b) describes evolved creatures in eight pages; the same author's companion paper on competition
+(Sims, 1994a) covers related ground for another audience. Reading the papers side by side shows that the outline
+is chosen to fit what the work produced. A list of his papers is on his site (Sims, n.d.), and later work collected
+the surprises such systems produce (Lehman et al., 2020, pp. 280–281).</p>
+<p>This sample makes these contributions:</p>
+<ul>
+  <li>a name for each of the three shapes, used by paper-kit's templates;</li>
+  <li>a page that exercises the build: citations, numbering and references.</li>
+</ul>
+
+<h2>The Three Shapes</h2>
+<h3>System</h3>
+<p>Parts, then how the parts combine, then results (Sims, 1994b). Each part earns a figure.</p>
+<h3>Method and Gallery</h3>
+<p>One idea on a simple case, then on richer cases, each with pictures (Sims, 1991). The gallery is the evidence,
+so the figure count is high (<a href="#fig-count">Figure&nbsp;1</a>).</p>
+<figure  id="fig-count"><figcaption class="cap"><b>Figure 1</b><span class="ftitle">Figure captions in each paper, by year. The method-and-gallery paper (1991) is highlighted.</span></figcaption>
+  <img src="../fig/figures-per-paper.svg" alt="Bar chart of figure captions per paper">
+  
+</figure>
+<h3>Technique</h3>
+<p>A list of operations, one subsection each, then the work of computing them quickly, then named examples
+(Sims, 1990, 1991).</p>
+
+<h2>Results</h2>
+<p><a href="#tab-shapes">Table&nbsp;1</a> lists the counts.</p>
+<div class="tablewrap"><table  id="tab-shapes">
+  <caption><b>Table 1</b><span class="ftitle">Pages and figure captions of the three papers.</span></caption>
+  <thead><tr><th>Paper</th><th class="l">Shape</th><th>Pages</th><th>Figures</th></tr></thead>
+  <tbody>
+    <tr><td>Sims (1990)</td><td class="l">technique</td><td>9</td><td>10</td></tr>
+    <tr><td>Sims (1991)</td><td class="l">method and gallery</td><td>10</td><td>21</td></tr>
+    <tr><td>Sims (1994b)</td><td class="l">system</td><td>8</td><td>11</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Conclusion</h2>
+<p>Pick the shape from what the work produced: parts, a gallery, or a fast technique.</p>
+
+<h2 class="nonum">References</h2>
+<ol class="refs">
+<li id="ref-lehman2020">Lehman, J., Clune, J., Misevic, D., Adami, C., Altenberg, L., Beaulieu, J., Bentley, P. J., Bernard, S., Beslon, G., Bryson, D. M., Cheney, N., Chrabaszcz, P., Cully, A., Doncieux, S., Dyer, F. C., Ellefsen, K. O., Feldt, R., Fischer, S., Forrest, S., … Yosinski, J. (2020). The Surprising Creativity of Digital Evolution: A Collection of Anecdotes from the Evolutionary Computation and Artificial Life Research Communities. <i>Artificial Life</i>, <i>26</i>(2), 274–306. https://doi.org/10.1162/artl_a_00319</li>
+<li id="ref-karlsims">Sims, K. (n.d.). <i>Karl Sims</i>. Retrieved December 6, 2026, from https://www.karlsims.com/</li>
+<li id="ref-sims1990">Sims, K. (1990). Particle animation and rendering using data parallel computation. In <i>Proceedings of the 17th Annual Conference on Computer Graphics and Interactive Techniques</i> (pp. 405–413). ACM. https://doi.org/10.1145/97879.97923</li>
+<li id="ref-sims1991">Sims, K. (1991). Artificial evolution for computer graphics. In <i>Proceedings of the 18th Annual Conference on Computer Graphics and Interactive Techniques</i> (pp. 319–328). ACM. https://doi.org/10.1145/122718.122752</li>
+<li id="ref-sims1994b">Sims, K. (1994a). Evolving 3D morphology and behavior by competition. In R. A. Brooks &amp; P. Maes (Eds.), <i>Artificial Life IV: Proceedings of the Fourth International Workshop on the Synthesis and Simulation of Living Systems</i> (pp. 28–39). MIT Press.</li>
+<li id="ref-sims1994">Sims, K. (1994b). Evolving virtual creatures. In <i>Proceedings of the 21st Annual Conference on Computer Graphics and Interactive Techniques</i> (pp. 15–22). ACM. https://doi.org/10.1145/192161.192167</li>
+</ol>
+
+<div class="repro">
+  <p><b>Reproducing this page.</b> <code>make sample</code> in paper-kit.</p>
+</div>
+</div>
+</article>
+</body>
+</html>

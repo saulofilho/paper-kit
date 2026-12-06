@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="paper-style" content="abnt">
+<title>Título do trabalho: subtítulo</title>
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="local.css">
+</head>
+<!-- Modelo "abnt-trabalho": trabalho acadêmico (TCC, monografia, dissertação, tese) segundo a NBR 14724:2011.
+     Pré-textuais: capa, folha de rosto, resumo na língua do texto (NBR 6028:2021: 150 a 500 palavras em trabalhos
+       acadêmicos, parágrafo único) e em língua estrangeira, cada um em página própria, e sumário (NBR 6027).
+       Opcionais, na ordem da norma: errata, folha de aprovação, dedicatória, agradecimentos, epígrafe, listas
+       de ilustrações, tabelas, abreviaturas e símbolos. Use <section class="pre-sumario"> para cada um.
+     Textuais: introdução, desenvolvimento, conclusão; cada seção primária começa numa página nova.
+     Pós-textuais: referências (obrigatório), glossário, apêndices, anexos, índice.
+     Páginas: contadas a partir da folha de rosto e numeradas a partir da introdução, no canto superior direito
+       (profiles/abnt/paper.css, @page textual). O sumário recebe os números das páginas do próprio PDF:
+       paper-pdf.mjs imprime duas vezes.
+     A instituição pode ter modelo próprio: as normas dela valem antes desta folha. Apague estes comentários. -->
+<body>
+<article class="trabalho">
+<section class="capa">
+  <p class="inst">Nome da instituição<br>Nome do curso</p>
+  <p class="autor">Nome do autor</p>
+  <div><p class="titulo">Título do trabalho</p><p class="subtitulo">subtítulo</p></div>
+  <p class="local">Cidade<br>Ano</p>
+</section>
+
+<section class="folha-rosto">
+  <p class="autor">Nome do autor</p>
+  <div><p class="titulo">Título do trabalho</p><p class="subtitulo">subtítulo</p></div>
+  <div>
+    <p class="natureza">Trabalho de conclusão de curso apresentado ao Curso de ... da ..., como requisito parcial
+    para a obtenção do título de ... .</p>
+    <p class="orientador">Orientador: Prof. Dr. Nome.</p>
+  </div>
+  <p class="local">Cidade<br>Ano</p>
+</section>
+
+<section class="resumo">
+  <h2 class="nonum">Resumo</h2>
+  <p><!-- Objetivo, método, resultados e conclusões, num só parágrafo. --></p>
+  <p class="keywords"><b>Palavras-chave:</b> termo um; termo dois; termo três.</p>
+</section>
+
+<section class="abstract">
+  <h2 class="nonum">Abstract</h2>
+  <p><!-- The same abstract in English. --></p>
+  <p class="keywords"><b>Keywords:</b> term one; term two; term three.</p>
+</section>
+
+<section class="pre-sumario">
+  <h2 class="nonum">Sumário</h2>
+  <nav class="sumario"></nav>
+</section>
+
+<div class="body">
+<h2>Introdução</h2>
+<p><!-- Tema, problema, objetivos, justificativa. Trabalho anterior: [@chave]. --></p>
+
+<h2>Referencial teórico</h2>
+<h3>Primeiro tema</h3>
+<p></p>
+
+<h2>Método</h2>
+<p>Ver [#fig-fluxo].</p>
+<figure id="fig-fluxo" data-source="elaborada pelo autor.">
+  <img src="fig/fluxo.svg" alt="">
+  <figcaption>Etapas do método</figcaption>
+</figure>
+
+<h2>Resultados e discussão</h2>
+<p>Ver [#tab-resultados].</p>
+<table id="tab-resultados" data-source="dados da pesquisa.">
+  <caption>O que foi medido</caption>
+  <thead><tr><th>Caso</th><th>Valor</th></tr></thead>
+  <tbody><tr><td>a</td><td>1</td></tr></tbody>
+</table>
+
+<h2>Conclusão</h2>
+<p></p>
+
+<h2 class="nonum">Referências</h2>
+<ol class="refs"></ol>
+</div>
+</article>
+</body>
+</html>

@@ -3,7 +3,10 @@
    references NBR 6023:2025. Page layout after NBR 14724:2011 (A4; margins 3 cm top and left, 2 cm bottom and
    right; 12 pt text; 1.5 line spacing; smaller type and single spacing for long quotes, captions, sources and
    references). A journal's own template wins over this sheet: check its author guidelines.
-   Sections are numbered by CSS; give a heading class="nonum" to skip it (Referências, Apêndice, Anexo). */
+   Sections are numbered by CSS; give a heading class="nonum" to skip it (Referências, Apêndice, Anexo).
+   Academic work (NBR 14724:2011, <article class="trabalho">): capa, folha de rosto, resumo, abstract and
+   sumário on pages of their own; pages counted from the folha de rosto and shown from the first page of the
+   text, top right, 2 cm from the top and right edges (CSS page margin boxes, Chrome 131+). */
 :root { --ink: #000; --mute: #444; --rule: #999; --accent: #1a4e8a; --paper: #eeeeea; }
 * { box-sizing: border-box; }
 html { background: var(--paper); }
@@ -61,6 +64,29 @@ tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
 .repro { font-size: .83em; border-top: 1px solid var(--rule); padding-top: .6em; margin-top: 1.5em; }
 .repro p { text-indent: 0; }
 
+/* ---- academic work (NBR 14724): pre-textual pages, sumário (NBR 6027) */
+.trabalho .capa, .trabalho .folha-rosto { text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 40em; margin-bottom: 3em; }
+.trabalho .capa p, .trabalho .folha-rosto p { text-indent: 0; text-align: center; }
+.trabalho .capa .inst { font-weight: bold; text-transform: uppercase; }
+.trabalho .titulo { font-weight: bold; text-transform: uppercase; }
+.trabalho .subtitulo { margin-top: -.2em; }
+.trabalho .natureza { width: 50%; margin-left: 50%; text-align: justify !important; line-height: 1.15; font-size: .83em; }
+.trabalho .orientador { width: 50%; margin-left: 50%; text-align: left !important; }
+.trabalho .resumo, .trabalho .abstract { margin: 3em 0; }
+.trabalho .resumo h2, .trabalho .abstract h2 { font-weight: bold; text-transform: uppercase; }
+.trabalho .resumo p, .trabalho .abstract p { line-height: 1.5; }
+.trabalho .pre-sumario h2 { text-align: center; text-transform: uppercase; }
+.sumario ol { list-style: none; margin: 0; padding: 0; }
+.sumario li { margin: 0; line-height: 1.5; }
+.sumario a { display: flex; align-items: baseline; color: inherit; text-decoration: none; }
+.sumario .sn { min-width: 3.2em; }
+.sumario .st { flex: 1; display: flex; align-items: baseline; }
+.sumario .st::after { content: ""; flex: 1; border-bottom: 1px dotted var(--ink); margin: 0 .4em .3em; }
+.sumario li.h2 { font-weight: bold; text-transform: uppercase; }
+.sumario li.h3 { text-transform: uppercase; }
+.sumario li.h4 { font-weight: bold; }
+.sumario li.nonum .sn { min-width: 0; }
+
 @media (max-width: 700px) {
   body { font-size: 16px; }
   article { margin: 0; padding: 24px 18px; box-shadow: none; }
@@ -77,4 +103,14 @@ tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
   blockquote, figcaption.cap, caption, .fonte, table, .refs li, .affil, .repro { font-size: 10pt; }
   pre.listing { font-size: 9pt; }
   a { color: inherit; text-decoration: none; }
+  /* academic work: one page for each pre-textual element; the page number shows from the text on */
+  .trabalho .capa { page: capa; min-height: 24.6cm; margin: 0; }
+  .trabalho .folha-rosto { page: pretextual; min-height: 24.6cm; margin: 0; }
+  .trabalho .resumo, .trabalho .abstract, .trabalho .pre-sumario { page: pretextual; break-before: page; margin: 0; }
+  .trabalho .body { page: textual; break-before: page; }
+  .trabalho .body > h2:not(.nonum) { break-before: page; }
+  .trabalho .body > h2:first-child { break-before: auto; }
+  .trabalho .body > h2.nonum { break-before: page; }
 }
+@page capa { counter-reset: page 0; }
+@page textual { @top-right { content: counter(page); vertical-align: top; padding-top: 1.55cm; font: 10pt "Times New Roman", Times, serif; } }

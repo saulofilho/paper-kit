@@ -1,24 +1,27 @@
 #!/usr/bin/env node
 // paper-kit build: turn a paper source into the page that is printed.
 //
-//   node tools/build.mjs <paper.src.html> [-o index.html] [--refs refs.json] [--style acm|abnt]
+//   node tools/build.mjs <paper.src.html> [-o index.html] [--refs refs.json|refs.bib] [--style acm|abnt|ieee|apa]
 //
-// The source is plain HTML with four small markups, resolved here:
-//   [@key]  [@key, p. 15]  [@a; @b]    a parenthetical citation
-//   [!@key]                            a narrative citation: "Sims [1994]" (acm) / "Sims (1994)" (abnt)
-//   [#id]                              "Figure 3" / "Table 2" / "Figura 3" / "Tabela 2", for <figure id> or <table id>
+// The source is plain HTML with five small markups, resolved here:
+//   [@key]  [@key, p. 15]  [@a; @b]    a parenthetical citation: [Sims 1994] / (Sims, 1994) / [1]
+//   [!@key]                            a narrative citation: "Sims [1994]" / "Sims (1994)" / "Sims [1]"
+//   [#id]                              "Figure 3" / "Figura 3" / "Fig. 3" / "Table II", for <figure id> or <table id>
+//   {{key}} {{a.b}}                    a value from fig/numbers.json
 //   <ol class="refs"></ol>             filled with the references actually cited, in the style's order and format
-// Figures and tables are numbered in document order. Their captions get the style's label: ACM puts
-// "<b>Figure N:</b>" in front of the <figcaption>; ABNT moves the caption above the figure as "Figura N – ..." and
-// adds "Fonte: ..." below from data-source (default: "Elaborada pelo autor" in the source's language).
+//   <nav class="sumario"></nav>        (ABNT academic work) the table of contents; paper-pdf.mjs adds the pages
+// Figures and tables are numbered in document order and their captions get the style's label and place.
 // The style comes from --style, else <meta name="paper-style" content="...">, else acm.
-// References: CSL-JSON (an array; the format Zotero, Crossref and doi.org export). No dependencies.
+// References: refs.json (CSL-JSON, the format Zotero, Crossref and doi.org export) or refs.bib (BibTeX, read by
+// tools/bib.mjs). No dependencies.
 import fs from 'node:fs';
 import path from 'node:path';
+import { readRefs } from './bib.mjs';
 
+const STYLES = ['acm', 'abnt', 'ieee', 'apa'];
 const argv = process.argv.slice(2);
 if (!argv.length || argv.includes('-h')) {
-  console.log(fs.readFileSync(new URL(import.meta.url)).toString().split('\n').slice(1, 17).map(l => l.replace(/^\/\/ ?/, '')).join('\n'));
+  console.log(fs.readFileSync(new URL(import.meta.url)).toString().split('\n').slice(1, 19).map(l => l.replace(/^\/\/ ?/, '')).join('\n'));
   process.exit(argv.length ? 0 : 2);
 }
 const opt = (name, def) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : def; };
@@ -27,21 +30,25 @@ const dir = path.dirname(path.resolve(src));
 let html = fs.readFileSync(src, 'utf8');
 const metaStyle = (html.match(/<meta\s+name="paper-style"\s+content="([^"]+)"/) || [])[1];
 const STYLE = (opt('--style', metaStyle || 'acm')).toLowerCase();
-if (!['acm', 'abnt'].includes(STYLE)) { console.error('unknown style ' + STYLE + ' (acm, abnt)'); process.exit(2); }
+if (!STYLES.includes(STYLE)) { console.error(`unknown style ${STYLE} (${STYLES.join(', ')})`); process.exit(2); }
 const out = opt('-o', path.join(dir, 'index.html'));
-const refsFile = opt('--refs', fs.existsSync(path.join(dir, 'refs.json')) ? path.join(dir, 'refs.json') : null);
-const REFS = refsFile ? JSON.parse(fs.readFileSync(refsFile, 'utf8')) : [];
+const refsFile = opt('--refs', ['refs.json', 'refs.bib'].map(f => path.join(dir, f)).find(f => fs.existsSync(f)) || null);
+const REFS = refsFile ? readRefs(refsFile) : [];
 const byId = Object.fromEntries(REFS.map(r => [r.id, r]));
 const warn = [];
+const AUTHOR_DATE = STYLE !== 'ieee';
 
 // ---------------------------------------------------------------- names, dates
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const year = r => (r.issued && r.issued['date-parts'] && r.issued['date-parts'][0][0]) || (STYLE === 'abnt' ? '[s. d.]' : 'n.d.');
+const dp = d => (d && d['date-parts'] && d['date-parts'][0]) || [];
+const year = r => dp(r.issued)[0] || (STYLE === 'abnt' ? '[s. d.]' : 'n.d.');
 const authorsOf = r => r.author || r.editor || [];
 const family = a => a.family || a.literal || '';
 const initials = g => (g || '').split(/[\s.]+/).filter(Boolean).map(p => p.split('-').map(q => q[0] + '.').join('-')).join(' ');
 const MES = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
 const MON = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const longDate = d => { const [y, m, dd] = dp(d); return m ? `${MONTH[m - 1]}${dd ? ' ' + dd : ''}, ${y}` : String(y || ''); };
 // a range: "526-534", "526--534", "526–534"; pages that hold a hyphen ("26-11 – 26-15") keep it when the range
 // is written with an en dash, a double hyphen or a spaced hyphen
 const pages = p => {
@@ -51,11 +58,16 @@ const pages = p => {
   if (sep) return s.split(sep[0]).map(x => x.trim()).join(d);
   return (s.match(/-/g) || []).length === 1 ? s.replace('-', d) : s;
 };
+const manyPages = p => /[-–,]/.test(String(p || ''));
+const edNum = e => String(e || '').match(/^\d+/)?.[0];
+const ordinal = n => n + (/1[123]$/.test(n) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n.at(-1)] || 'th'));
+const edition = e => { if (!e) return ''; const n = edNum(e); return n ? (n === '1' ? '' : ordinal(n) + ' ed.') : esc(e); };
+const url = u => esc(u);
 
 // author-year labels, with a/b suffixes for the same name(s) and year
 const nameKey = r => authorsOf(r).map(family).join('|');
 const suffix = {};
-{
+if (AUTHOR_DATE) {
   const groups = {};
   for (const r of REFS) (groups[nameKey(r) + '#' + year(r)] ||= []).push(r);
   for (const g of Object.values(groups)) if (g.length > 1) {
@@ -65,26 +77,23 @@ const suffix = {};
 }
 const yearOf = r => year(r) + (suffix[r.id] || '');
 
-// in-text name part: acm "Sims", "Sims and Smith", "Sims et al."; abnt the same with "e", per NBR 10520:2023
-// (upper and lower case in the text; four or more authors may be "et al.")
-function citeNames(r) {
+// in-text name part.
+//   acm  "Sims", "Sims and Smith", "Sims et al." (from three)
+//   abnt "Sims", "Sims; Smith", "Sims et al." (from four; NBR 10520:2023 allows et al. from four authors)
+//   apa  "Sims", "Sims & Smith", "Sims et al." (from three); narrative "Sims and Smith"
+//   ieee "Sims", "Sims and Smith", "Sims et al." (narrative only; the citation itself is a number)
+const shortTitle = r => esc((r.title || r.id).split(/[:.]/)[0]);
+function citeNames(r, narrative = false) {
   const A = authorsOf(r).map(family);
-  if (!A.length) return esc((r.title || r.id).split(/[:.]/)[0]);
-  const and = STYLE === 'abnt' ? '; ' : ' and ';
+  if (!A.length) return STYLE === 'apa' ? `<i>${shortTitle(r)}</i>` : shortTitle(r);
+  const etal = STYLE === 'abnt' ? ' <i>et al.</i>' : ' et al.';
   if (STYLE === 'abnt') {
-    if (A.length >= 4) return esc(A[0]) + ' <i>et al.</i>';
-    return A.map(esc).join(and);
+    if (A.length >= 4) return esc(A[0]) + etal;
+    return narrative && A.length > 1 ? A.slice(0, -1).map(esc).join(', ') + ' e ' + esc(A.at(-1)) : A.map(esc).join('; ');
   }
-  if (A.length >= 3) return esc(A[0]) + ' et al.';
+  if (A.length >= 3) return esc(A[0]) + etal;
+  const and = STYLE === 'apa' && !narrative ? ' &amp; ' : ' and ';
   return A.map(esc).join(and);
-}
-function citeNarrative(r) {   // "Sims and Smith" / "Sims e Smith"
-  const A = authorsOf(r).map(family);
-  if (STYLE === 'abnt') {
-    if (A.length >= 4) return esc(A[0]) + ' <i>et al.</i>';
-    return A.length > 1 ? A.slice(0, -1).map(esc).join(', ') + ' e ' + esc(A.at(-1)) : citeNames(r);
-  }
-  return citeNames(r);
 }
 
 // ---------------------------------------------------------------- numbers
@@ -102,11 +111,20 @@ function citeNarrative(r) {   // "Sims and Smith" / "Sims e Smith"
 
 // ---------------------------------------------------------------- citations
 const cited = new Set();
+const order = {};          // ieee: the number of each reference, by first citation
 function resolve(key) {
   const r = byId[key];
   if (!r) { warn.push('no reference for @' + key); return null; }
-  cited.add(key);
+  if (!cited.has(key)) { cited.add(key); order[key] = cited.size; }
   return r;
+}
+// IEEE numbers: [1], [3]; a run of three or more becomes [2]–[4]
+function ieeeNumbers(items) {
+  const withLoc = items.filter(p => p.loc), plain = [...new Set(items.filter(p => !p.loc).map(p => order[p.key]))].sort((a, b) => a - b);
+  const runs = [];
+  for (const n of plain) { const r = runs.at(-1); if (r && n === r[1] + 1) r[1] = n; else runs.push([n, n]); }
+  const parts = runs.flatMap(([a, b]) => b - a >= 2 ? [`[${a}]–[${b}]`] : a === b ? [`[${a}]`] : [`[${a}]`, `[${b}]`]);
+  return [...parts, ...withLoc.map(p => `[${order[p.key]}, ${esc(p.loc)}]`)].join(', ');
 }
 html = html.replace(/\[(!?)((?:-?@[\w:.\-]+(?:,\s*[^;\]]+)?)(?:;\s*@[\w:.\-]+(?:,\s*[^;\]]+)?)*)\]/g, (m, narr, body) => {
   const parts = body.split(/;\s*/).map(p => {
@@ -116,9 +134,13 @@ html = html.replace(/\[(!?)((?:-?@[\w:.\-]+(?:,\s*[^;\]]+)?)(?:;\s*@[\w:.\-]+(?:
   const items = parts.map(p => ({ ...p, r: resolve(p.key) })).filter(p => p.r);
   if (!items.length) return m;
   const loc = p => p.loc ? ', ' + esc(p.loc) : '';
+  if (STYLE === 'ieee') {
+    if (narr) return items.map(p => `${citeNames(p.r, true)} ${ieeeNumbers([p])}`).join(', ');
+    return ieeeNumbers(items);
+  }
   if (narr) {
-    const one = p => STYLE === 'abnt' ? `${citeNarrative(p.r)} (${yearOf(p.r)}${loc(p)})` : `${citeNarrative(p.r)} [${yearOf(p.r)}${loc(p)}]`;
-    return items.map(one).join(STYLE === 'abnt' ? ', ' : ', ');
+    const one = p => STYLE === 'acm' ? `${citeNames(p.r, true)} [${yearOf(p.r)}${loc(p)}]` : `${citeNames(p.r, true)} (${yearOf(p.r)}${loc(p)})`;
+    return items.map(one).join(', ');
   }
   const groups = [];
   for (const p of items) {
@@ -126,91 +148,114 @@ html = html.replace(/\[(!?)((?:-?@[\w:.\-]+(?:,\s*[^;\]]+)?)(?:;\s*@[\w:.\-]+(?:
     if (g && nameKey(g[0].r) === nameKey(p.r) && nameKey(p.r)) g.push(p); else groups.push([p]);
   }
   const years = g => g.map(p => `${yearOf(p.r)}${loc(p)}`).join(', ');
-  if (STYLE === 'abnt') return '(' + groups.map(g => `${citeNames(g[0].r)}, ${years(g)}`).join('; ') + ')';
-  return '[' + groups.map(g => `${citeNames(g[0].r)} ${years(g)}`).join('; ') + ']';
+  if (STYLE === 'acm') return '[' + groups.map(g => `${citeNames(g[0].r)} ${years(g)}`).join('; ') + ']';
+  return '(' + groups.map(g => `${citeNames(g[0].r)}, ${years(g)}`).join('; ') + ')';
 });
 
 // ---------------------------------------------------------------- figures, tables
-const L = STYLE === 'abnt' ? { figure: 'Figura', table: 'Tabela', chart: 'Gráfico', source: 'Fonte', self: 'elaborada pelo autor (2026).' }
-                           : { figure: 'Figure', table: 'Table' };
+const roman = n => [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]
+  .reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+const L = {
+  acm: { figure: 'Figure', table: 'Table' },
+  abnt: { figure: 'Figura', table: 'Tabela', source: 'Fonte' },
+  ieee: { figure: 'Fig.', table: 'Table' },
+  apa: { figure: 'Figure', table: 'Table', note: 'Note' },
+}[STYLE];
 const num = {}; let nf = 0, nt = 0;
 html = html.replace(/<(figure|table)\b([^>]*)\bid="([^"]+)"([^>]*)>/g, (m, tag, a, id, b) => {
-  num[id] = tag === 'figure' ? { label: L.figure, n: ++nf } : { label: L.table, n: ++nt };
+  num[id] = tag === 'figure' ? { label: L.figure, n: ++nf, shown: String(nf) } : { label: L.table, n: ++nt, shown: STYLE === 'ieee' ? roman(nt) : String(nt) };
   return m;
 });
+const sourceOf = (a, b) => ((a + b).match(/data-source="([^"]*)"/) || [])[1];
 // captions: figures
 html = html.replace(/<figure\b([^>]*)\bid="([^"]+)"([^>]*)>([\s\S]*?)<\/figure>/g, (m, a, id, b, inner) => {
   const k = num[id]; if (!k) return m;
   const capM = inner.match(/<figcaption>([\s\S]*?)<\/figcaption>/);
   if (!capM) { warn.push(`figure #${id} has no caption`); return m; }
-  const rest = inner.replace(capM[0], '');
-  const srcAttr = (a + b).match(/data-source="([^"]*)"/);
-  if (STYLE === 'abnt') {
-    const fonte = srcAttr ? srcAttr[1] : 'elaborada pelo autor.';
-    return `<figure${a} id="${id}"${b}><figcaption class="cap">${k.label} ${k.n} – ${capM[1].trim()}</figcaption>${rest}` +
-      `<p class="fonte">${L.source}: ${fonte}</p></figure>`;
-  }
-  return `<figure${a} id="${id}"${b}>${rest}<figcaption><b>${k.label} ${k.n}:</b> ${capM[1].trim()}</figcaption></figure>`;
+  const rest = inner.replace(capM[0], ''), cap = capM[1].trim(), src = sourceOf(a, b);
+  const open = `<figure${a} id="${id}"${b}>`;
+  if (STYLE === 'abnt')
+    return `${open}<figcaption class="cap">${k.label} ${k.shown} – ${cap}</figcaption>${rest}<p class="fonte">${L.source}: ${src || 'elaborada pelo autor.'}</p></figure>`;
+  if (STYLE === 'apa')
+    return `${open}<figcaption class="cap"><b>${k.label} ${k.shown}</b><span class="ftitle">${cap}</span></figcaption>${rest}${src ? `<p class="fonte"><i>${L.note}.</i> ${src}</p>` : ''}</figure>`;
+  if (STYLE === 'ieee') return `${open}${rest}<figcaption>${k.label} ${k.shown}. ${cap}</figcaption></figure>`;
+  return `${open}${rest}<figcaption><b>${k.label} ${k.shown}:</b> ${cap}</figcaption></figure>`;
 });
-// captions: tables (<caption> stays first; ABNT adds the source after the table)
+// captions: tables (<caption> stays first)
 html = html.replace(/<table\b([^>]*)\bid="([^"]+)"([^>]*)>([\s\S]*?)<\/table>/g, (m, a, id, b, inner) => {
   const k = num[id]; if (!k) return m;
   const capM = inner.match(/<caption>([\s\S]*?)<\/caption>/);
   if (!capM) { warn.push(`table #${id} has no caption`); return m; }
-  const srcAttr = (a + b).match(/data-source="([^"]*)"/);
-  if (STYLE === 'abnt') {
-    const cap = `<caption>${k.label} ${k.n} – ${capM[1].trim()}</caption>`;
-    const fonte = srcAttr ? srcAttr[1] : 'elaborada pelo autor.';
-    return `<div class="tablewrap"><table${a} id="${id}"${b}>${inner.replace(capM[0], cap)}</table><p class="fonte">${L.source}: ${fonte}</p></div>`;
-  }
-  return `<table${a} id="${id}"${b}>${inner.replace(capM[0], `<caption><b>${k.label} ${k.n}:</b> ${capM[1].trim()}</caption>`)}</table>`;
+  const cap = capM[1].trim(), src = sourceOf(a, b), open = `<table${a} id="${id}"${b}>`;
+  if (STYLE === 'abnt')
+    return `<div class="tablewrap">${open}${inner.replace(capM[0], `<caption>${k.label} ${k.shown} – ${cap}</caption>`)}</table><p class="fonte">${L.source}: ${src || 'elaborada pelo autor.'}</p></div>`;
+  if (STYLE === 'apa')
+    return `<div class="tablewrap">${open}${inner.replace(capM[0], `<caption><b>${k.label} ${k.shown}</b><span class="ftitle">${cap}</span></caption>`)}</table>${src ? `<p class="fonte"><i>${L.note}.</i> ${src}</p>` : ''}</div>`;
+  if (STYLE === 'ieee') return `${open}${inner.replace(capM[0], `<caption>${k.label.toUpperCase()} ${k.shown}<span class="ftitle">${cap}</span></caption>`)}</table>`;
+  return `${open}${inner.replace(capM[0], `<caption><b>${k.label} ${k.shown}:</b> ${cap}</caption>`)}</table>`;
 });
 html = html.replace(/\[#([\w\-]+)\]/g, (m, id) => {
   const k = num[id];
   if (!k) { warn.push('no figure or table #' + id); return m; }
-  return `<a href="#${id}">${k.label}&nbsp;${k.n}</a>`;
+  return `<a href="#${id}">${k.label}&nbsp;${k.shown}</a>`;
 });
 
 // ---------------------------------------------------------------- references
-const tidy = s => s.replace(/(?<!\.)\.((?:<\/[ib]>)?)\.(?!\.)/g, '.$1');
+const tidy = s => s.replace(/(?<!\.)\.((?:<\/[ib]>)?)\s*\.(?!\.)/g, '.$1').replace(/\s+([.,])/g, '$1').replace(/ {2,}/g, ' ').trim();
+const doiUrl = r => r.DOI ? `https://doi.org/${esc(r.DOI)}` : '';
+const end = s => /[.?!][”"]?$/.test(s.replace(/<\/?[ib]>/g, '').trim()) ? s.trim() : s.trim() + '.';
+
+// ACM (the 1990s SIGGRAPH reference list): "Sims, K. 1994. Title. In Proceedings…, ACM, 15–22."
 function acmRef(r) {
   const A = authorsOf(r);
   const cut = A.length > 10;
-  const names = (cut ? A.slice(0, 10) : A).map((a, i) => i === 0 ? `${esc(family(a))}, ${initials(a.given)}` : `${initials(a.given)} ${esc(family(a))}`);
-  const who = cut ? names.join(', ') + ', et al.' : names.length > 1 ? names.slice(0, -1).join(', ') + ', and ' + names.at(-1) : (names[0] || '');
-  const t = esc(r.title || '');
-  const c = r['container-title'] ? esc(r['container-title']) : '';
-  let s = `${who}${who && !who.endsWith('.') ? ' ' : who ? ' ' : ''}${yearOf(r)}. `.replace('n.d.. ', 'n.d. ');
+  const nm = (a, i) => a.literal ? esc(a.literal) : i === 0 ? `${esc(family(a))}, ${initials(a.given)}` : `${initials(a.given)} ${esc(family(a))}`;
+  const names = (cut ? A.slice(0, 10) : A).map(nm);
+  let who = cut ? names.join(', ') + ', et al.' : names.length > 2 ? names.slice(0, -1).join(', ') + ', and ' + names.at(-1)
+    : names.join(' and ');
+  if (!r.author && r.editor && who) who += A.length > 1 ? ', Eds.' : ', Ed.';
+  const t = esc(r.title || ''), c = esc(r['container-title'] || '');
+  const pub = r.publisher && !(A.length === 1 && A[0].literal === r.publisher) ? esc(r.publisher) : '';
+  let s = who ? `${end(who)} ${yearOf(r)}. ` : `${yearOf(r)}. `;
+  const ed = edition(r.edition);
   switch (r.type) {
-    case 'book': s += `<i>${t}</i>.${r.edition ? ' ' + esc(r.edition) + ' ed.' : ''} ${esc(r.publisher || '')}.`; break;
+    case 'book': s += `<i>${t}</i>.${ed ? ' ' + ed : ''} ${pub}.`; break;
     case 'article-journal': s += `${t}. <i>${c}</i> ${r.volume || ''}${r.issue ? ', ' + r.issue : ''}${r.page ? ', ' + pages(r.page) : ''}.`; break;
-    case 'paper-conference': s += `${t}. In <i>${c || esc(r['event-title'] || '')}</i>${r.publisher ? ', ' + esc(r.publisher) : ''}${r.page ? ', ' + pages(r.page) : ''}.`; break;
-    case 'chapter': s += `${t}. In <i>${c}</i>${r.publisher ? ', ' + esc(r.publisher) : ''}${r.page ? ', ' + pages(r.page) : ''}.`; break;
-    default: s += `<i>${t}</i>.${r.publisher ? ' ' + esc(r.publisher) + '.' : ''}`;
+    case 'paper-conference': s += `${t}. In <i>${c || esc(r['event-title'] || '')}</i>${pub ? ', ' + pub : ''}${r.page ? ', ' + pages(r.page) : ''}.`; break;
+    case 'chapter': s += `${t}. In <i>${c}</i>${pub ? ', ' + pub : ''}${r.page ? ', ' + pages(r.page) : ''}.`; break;
+    case 'thesis': s += `<i>${t}</i>. ${esc(r.genre || 'Ph.D. Dissertation')}. ${pub}.`; break;
+    case 'report': s += `<i>${t}</i>. ${esc(r.genre || 'Technical Report')}${r.number ? ' ' + esc(r.number) : ''}. ${pub}.`; break;
+    case 'standard': s += `<i>${r.number ? esc(r.number) + ': ' : ''}${t}</i>. ${pub}.`; break;
+    case 'software': s += `<i>${t}</i>${r.version ? ` (version ${esc(r.version)})` : ''}. ${pub}.`; break;
+    default: s += `<i>${t}</i>.${pub ? ' ' + pub + '.' : ''}`;
   }
-  if (r.DOI) s += ` https://doi.org/${esc(r.DOI)}`;
-  else if (r.URL) s += ` ${esc(r.URL.replace(/^https?:\/\//, ''))}`;
-  return tidy(s.replace(/\s+\./g, '.').replace(/ ,/g, ','));
+  if (r.DOI) s += ' ' + doiUrl(r);
+  else if (r.URL) s += r.accessed ? ` Retrieved ${longDate(r.accessed)} from ${url(r.URL)}` : ` ${url(r.URL.replace(/^https?:\/\//, ''))}`;
+  return tidy(s);
 }
 
-// NBR 6023: SOBRENOME, Prenome; ... Título em destaque. Local: Editora, ano.
+// NBR 6023:2025: SOBRENOME, Prenome; ... Título em destaque. Local: Editora, ano.
 function abntRef(r) {
   const A = authorsOf(r);
   const nm = a => a.literal ? esc(a.literal.toUpperCase()) : `${esc(family(a).toUpperCase())}${a.given ? ', ' + esc(a.given) : ''}`;
   let who = A.length >= 4 ? nm(A[0]) + ' <i>et al.</i>' : A.map(nm).join('; ');
-  if (!r.author && r.editor && who) who += A.length > 1 ? ' (org.).' : ' (org.).';
-  const head = who ? (who.endsWith('.') ? who + ' ' : who + '. ') : '';
-  const local = esc(r['publisher-place'] || '[<i>S. l.</i>]');
-  const ed = esc(r.publisher || '[<i>s. n.</i>]');
+  if (!r.author && r.editor && who) who += ' (org.)';
+  const head = who ? end(who) + ' ' : '';
+  const local = r['publisher-place'] ? esc(r['publisher-place']) : '[<i>S. l.</i>]';
+  const ed = r.publisher ? esc(r.publisher) : '[<i>s. n.</i>]';
   const yy = yearOf(r);
-  const [tit, sub] = String(r.title || '').split(/:\s+/, 2);
+  // the title stops at the first colon; the rest is the subtitle, not in bold
+  const title = String(r.title || ''), colon = title.search(/:\s+/);
+  const [tit, sub] = colon < 0 ? [title, ''] : [title.slice(0, colon), title.slice(colon).replace(/^:\s+/, '')];
   const T = esc(tit) + (sub ? ': ' + esc(sub) : '');
-  const dp = r.issued && r.issued['date-parts'] && r.issued['date-parts'][0];
-  const mes = dp && dp[1] ? MES[dp[1] - 1] + ' ' : '';
+  const B = `<b>${esc(tit)}</b>${sub ? ': ' + esc(sub) : ''}`;
+  const d = dp(r.issued);
+  const mes = d[1] ? MES[d[1] - 1] + ' ' : '';
+  const edn = edNum(r.edition) ? (edNum(r.edition) === '1' ? '' : edNum(r.edition) + '. ed. ') : r.edition ? esc(r.edition) + '. ' : '';
   let s = head;
   switch (r.type) {
     case 'book':
-      s += `<b>${esc(tit)}</b>${sub ? ': ' + esc(sub) : ''}. ${r.edition ? esc(r.edition) + '. ed. ' : ''}${local}: ${ed}, ${yy}.`; break;
+      s += `${B}. ${edn}${local}: ${ed}, ${yy}.`; break;
     case 'article-journal':
       s += `${T}. <b>${esc(r['container-title'] || '')}</b>${r['publisher-place'] ? ', ' + esc(r['publisher-place']) : ''}` +
         `${r.volume ? ', v. ' + esc(r.volume) : ''}${r.issue ? ', n. ' + esc(r.issue) : ''}${r.page ? ', p. ' + pages(r.page) : ''}, ${mes}${yy}.`; break;
@@ -226,34 +271,146 @@ function abntRef(r) {
       break;
     }
     case 'thesis':
-      s += `<b>${esc(tit)}</b>${sub ? ': ' + esc(sub) : ''}. ${yy}. ${esc(r.genre || 'Tese')} – ${esc(r.publisher || '')}, ${esc(r['publisher-place'] || '')}, ${yy}.`; break;
-    default:   // webpage, software, report, dataset…
-      s += `<b>${esc(tit)}</b>${sub ? ': ' + esc(sub) : ''}. ${r['publisher-place'] ? esc(r['publisher-place']) + ': ' : ''}${r.publisher ? esc(r.publisher) + ', ' : ''}${yy}.`;
+      s += `${B}. ${yy}. ${esc(r.genre || 'Tese')} – ${esc(r.publisher || '')}, ${esc(r['publisher-place'] || '')}, ${yy}.`; break;
+    // normas técnicas: ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. NBR 6023: título. Rio de Janeiro: ABNT, 2025.
+    case 'standard':
+      s += `<b>${esc(r.number || '')}</b>${r.number ? ': ' : ''}${T}. ${local}: ${ed}, ${yy}.`; break;
+    // legislação: BRASIL. Lei nº 9.610, de 19 de fevereiro de 1998. Ementa. Diário Oficial da União: seção 1, Brasília, DF, p. 3, 20 fev. 1998.
+    case 'legislation': {
+      const pubd = r['container-title'] ? ` <b>${esc(r['container-title'])}</b>${r.section ? ': ' + esc(r.section) : ''}, ${esc(r['publisher-place'] || '')}${r.page ? ', p. ' + pages(r.page) : ''}, ${d[2] ? d[2] + ' ' : ''}${mes}${d[0] || ''}.` : '';
+      s += `${T}.${r.note ? ' ' + end(esc(r.note)) : ''}${pubd}`; break;
+    }
+    // relatório técnico: AUTOR. Título. Local: Instituição, ano. (Relatório técnico, n. X).
+    case 'report':
+      s += `${B}. ${local}: ${ed}, ${yy}.${r.genre || r.number ? ` (${esc(r.genre || 'Relatório técnico')}${r.number ? ', n. ' + esc(r.number) : ''}).` : ''}`; break;
+    // programa de computador: AUTOR. Título. Versão 2.1. Local: Editora, ano.
+    case 'software':
+      s += `${B}. ${r.version ? 'Versão ' + esc(r.version) + '. ' : ''}${r['publisher-place'] ? local + ': ' : ''}${r.publisher ? ed + ', ' : ''}${yy}.`; break;
+    default:   // webpage, dataset…
+      s += `${B}. ${r['publisher-place'] ? esc(r['publisher-place']) + ': ' : ''}${r.publisher ? ed + ', ' : ''}${yy}.`;
   }
-  if (r.DOI) s += ` DOI: ${esc(r.DOI)}.`;
-  if (r.URL) {
-    s += ` Disponível em: ${esc(r.URL)}.`;
-    const ac = r.accessed && r.accessed['date-parts'] && r.accessed['date-parts'][0];
-    if (ac) s += ` Acesso em: ${ac[2] || ''} ${MES[(ac[1] || 1) - 1]} ${ac[0]}.`.replace('  ', ' ');
-    else warn.push(`@${r.id}: URL with no "accessed" date (NBR 6023 asks for "Acesso em")`);
+  // NBR 6023:2025: the DOI as a full address; "Acesso em" is required only for content that may change or go
+  // away (web pages), and kept for any other online document that has an access date
+  if (r.DOI) s += ` DOI: ${doiUrl(r)}.`;
+  if (r.URL && !(r.DOI && r.URL.includes(r.DOI))) {
+    s += ` Disponível em: ${url(r.URL)}.`;
+    const ac = dp(r.accessed);
+    if (ac.length) s += ` Acesso em: ${ac[2] ? ac[2] + ' ' : ''}${MES[(ac[1] || 1) - 1]} ${ac[0]}.`;
+    else if (r.type === 'webpage') warn.push(`@${r.id}: web page with no "accessed" date (NBR 6023:2025 asks "Acesso em" for content that can change)`);
   }
-  return tidy(s.replace(/\s{2,}/g, ' '));
+  return tidy(s);
 }
 
+// IEEE: [1] K. Sims, "Title," in Proc. ..., 1994, pp. 15–22, doi: ...
+function ieeeRef(r) {
+  const A = authorsOf(r);
+  const nm = a => a.literal ? esc(a.literal) : `${initials(a.given)} ${esc(family(a))}`.trim();
+  const who = A.length > 6 ? nm(A[0]) + ' <i>et al.</i>' : A.length > 2 ? A.slice(0, -1).map(nm).join(', ') + ', and ' + nm(A.at(-1)) : A.map(nm).join(' and ');
+  const eds = !r.author && r.editor ? (A.length > 1 ? ', Eds.' : ', Ed.') : '';
+  const t = esc(r.title || ''), c = esc(r['container-title'] || ''), place = esc(r['publisher-place'] || '');
+  const pub = r.publisher && !(A.length === 1 && A[0].literal === r.publisher) ? esc(r.publisher) : '';
+  const d = dp(r.issued), yy = d[0] || 'n.d.', mon = d[1] ? MON[d[1] - 1] + ' ' : '';
+  const pp = r.page ? (manyPages(r.page) ? 'pp. ' : 'p. ') + pages(r.page) : '';
+  const ed = edition(r.edition);
+  const head = who ? who + eds + ', ' : '';
+  const q = `“${t},”`;
+  const at = [place, pub].filter(Boolean).join(': ');
+  let s;
+  switch (r.type) {
+    case 'article-journal': s = `${head}${q} <i>${c}</i>, ${[r.volume && 'vol. ' + esc(r.volume), r.issue && 'no. ' + esc(r.issue), pp, mon + yy].filter(Boolean).join(', ')}`; break;
+    case 'paper-conference': s = `${head}${q} in <i>${c || esc(r['event-title'] || '')}</i>, ${[r['event-place'] && esc(r['event-place']), yy, pp].filter(Boolean).join(', ')}`; break;
+    case 'book': s = `${head}<i>${t}</i>${ed ? ', ' + ed : ''}. ${at}${at ? ', ' : ''}${yy}`; break;
+    case 'chapter': s = `${head}${q} in <i>${c}</i>${r.editor ? ', ' + r.editor.map(nm).join(', ') + (r.editor.length > 1 ? ', Eds.' : ', Ed.') : ''} ${at}${at ? ', ' : ''}${yy}${pp ? ', ' + pp : ''}`; break;
+    case 'thesis': s = `${head}${q} ${esc(r.genre || 'Ph.D. dissertation')}, ${[pub, place, yy].filter(Boolean).join(', ')}`; break;
+    case 'report': s = `${head}${q} ${[pub, place].filter(Boolean).join(', ')}${pub || place ? ', ' : ''}${esc(r.genre || 'Tech. Rep.')}${r.number ? ' ' + esc(r.number) : ''}, ${mon}${yy}`; break;
+    case 'standard': s = `<i>${t}</i>, ${r.number ? esc(r.number) + ', ' : ''}${yy}`; break;
+    case 'software': s = `${head}<i>${t}</i>${r.version ? ` (version ${esc(r.version)})` : ''}. ${pub ? pub + ', ' : ''}${yy}`; break;
+    default: s = `${head}“${t}.” ${pub ? pub + '. ' : ''}${d[0] ? mon + yy : ''}`;
+  }
+  s = end(s);
+  if (r.DOI) s = s.replace(/\.$/, '') + `, doi: ${esc(r.DOI)}.`;
+  else if (r.URL) {
+    const ac = dp(r.accessed);
+    s += `${ac.length ? ` Accessed: ${MON[(ac[1] || 1) - 1]} ${ac[2] ? ac[2] + ', ' : ''}${ac[0]}.` : ''} [Online]. Available: ${url(r.URL)}`;
+  }
+  return tidy(`<span class="n">[${order[r.id]}]</span> ` + s);
+}
+
+// APA 7: Sims, K. (1994). Title. In Proceedings (pp. 15–22). ACM. https://doi.org/…
+function apaRef(r) {
+  const A = authorsOf(r);
+  const nm = a => a.literal ? esc(a.literal) : `${esc(family(a))}, ${initials(a.given)}`;
+  let who = A.length > 20 ? A.slice(0, 19).map(nm).join(', ') + ', … ' + nm(A.at(-1))
+    : A.length > 1 ? A.slice(0, -1).map(nm).join(', ') + ', &amp; ' + nm(A.at(-1)) : A.map(nm).join('');
+  if (!r.author && r.editor && who) who += A.length > 1 ? ' (Eds.)' : ' (Ed.)';
+  const d = dp(r.issued);
+  const when = r.type === 'webpage' && d[1] ? `${d[0]}, ${MONTH[d[1] - 1]}${d[2] ? ' ' + d[2] : ''}` : String(yearOf(r));
+  const t = esc(r.title || ''), c = esc(r['container-title'] || ''), pub = esc(r.publisher || '');
+  const pubNotAuthor = pub && pub !== who.replace(/\.$/, '') ? pub + '.' : '';
+  const pp = r.page ? `(${manyPages(r.page) ? 'pp.' : 'p.'} ${pages(r.page)})` : '';
+  const edn = edNum(r.edition) && edNum(r.edition) !== '1' ? ` (${ordinal(edNum(r.edition))} ed.)` : '';
+  // no author: the title takes the author's place, before the date
+  const titled = (tt, extra = '') => who ? `${end(who)} (${when}). ${end(tt + extra)} ` : `${end(tt + extra)} (${when}). `;
+  let s;
+  switch (r.type) {
+    case 'article-journal':
+      s = `${titled(t)}<i>${c}</i>${r.volume ? `, <i>${esc(r.volume)}</i>` : ''}${r.issue ? `(${esc(r.issue)})` : ''}${r.page ? ', ' + pages(r.page) : ''}.`; break;
+    case 'paper-conference':
+    case 'chapter': {
+      const en = (r.editor || []).map(a => a.literal ? esc(a.literal) : `${initials(a.given)} ${esc(family(a))}`);
+      const E = r.editor && r.author ? (en.length > 2 ? en.slice(0, -1).join(', ') + ', &amp; ' + en.at(-1) : en.join(' &amp; ')) + (en.length > 1 ? ' (Eds.), ' : ' (Ed.), ') : '';
+      s = `${titled(t)}In ${E}<i>${c || esc(r['event-title'] || '')}</i>${pp ? ' ' + pp : ''}. ${pubNotAuthor}`; break;
+    }
+    case 'book': s = `${titled(`<i>${t}</i>`, edn)}${pubNotAuthor}`; break;
+    case 'thesis': s = `${titled(`<i>${t}</i>`, ` [${esc(r.genre || 'Doctoral dissertation')}${pub ? ', ' + pub : ''}]`)}`; break;
+    case 'report': s = `${titled(`<i>${t}</i>`, r.number ? ` (${esc(r.genre || 'Report')} No. ${esc(r.number)})` : '')}${pubNotAuthor}`; break;
+    case 'standard': s = `${titled(`<i>${t}</i>`, r.number ? ` (${esc(r.number)})` : '')}${pubNotAuthor}`; break;
+    case 'software': s = `${titled(`<i>${t}</i>`, `${r.version ? ` (Version ${esc(r.version)})` : ''} [Computer software]`)}${pubNotAuthor}`; break;
+    default: s = `${titled(`<i>${t}</i>`)}${pubNotAuthor}`;
+  }
+  if (r.DOI) s += ' ' + doiUrl(r);
+  else if (r.URL) s += r.accessed && r.type === 'webpage' ? ` Retrieved ${longDate(r.accessed)}, from ${url(r.URL)}` : ' ' + url(r.URL);
+  return tidy(s);
+}
+
+const sortKey = r => (STYLE === 'apa' && !authorsOf(r).length ? r.title : nameKey(r) || r.title || '').toLowerCase();
 const list = [...cited].map(k => byId[k]).sort((a, b) => {
-  const x = (nameKey(a) || a.title || '').localeCompare(nameKey(b) || b.title || '', STYLE === 'abnt' ? 'pt' : 'en');
-  const yk = r => /^\d/.test(String(yearOf(r))) ? String(yearOf(r)) : '9999';   // undated last
+  if (STYLE === 'ieee') return order[a.id] - order[b.id];
+  const x = sortKey(a).localeCompare(sortKey(b), STYLE === 'abnt' ? 'pt' : 'en');
+  // undated: last in ACM and ABNT; first in APA ("n.d." precedes the dated works of the same author)
+  const yk = r => /^\d/.test(String(yearOf(r))) ? String(yearOf(r)) : STYLE === 'apa' ? '0000' : '9999';
   return x || yk(a).localeCompare(yk(b));
 });
-const fmt = STYLE === 'abnt' ? abntRef : acmRef;
+const fmt = { acm: acmRef, abnt: abntRef, ieee: ieeeRef, apa: apaRef }[STYLE];
 html = html.replace(/<ol class="refs"[^>]*>\s*<\/ol>/, `<ol class="refs">\n${list.map(r => `<li id="ref-${r.id}">${fmt(r)}</li>`).join('\n')}\n</ol>`);
 for (const r of REFS) if (!cited.has(r.id)) warn.push(`@${r.id} is in the references but never cited`);
 
-// abstract length: NBR 6028:2021 asks 100–250 words for articles; SIGGRAPH abstracts run ~150–250
+// ---------------------------------------------------------------- table of contents (ABNT academic work, NBR 6027)
+// <nav class="sumario"></nav> lists the headings of the text (h2–h4 inside .body), numbered as the profile numbers
+// them, each with an id; paper-pdf.mjs prints once, reads the PDF's outline and fills in the page numbers.
+if (/<nav class="sumario"[^>]*>\s*<\/nav>/.test(html)) {
+  const entries = []; let c2 = 0, c3 = 0, c4 = 0, k = 0;
+  const bodyStart = html.indexOf('<div class="body"');
+  if (bodyStart < 0) warn.push('no <div class="body"> for the sumário');
+  else html = html.slice(0, bodyStart) + html.slice(bodyStart).replace(/<(h[234])([^>]*)>([\s\S]*?)<\/\1>/g, (m, h, attrs, text) => {
+    const nonum = /class="[^"]*nonum/.test(attrs);
+    let n = '';
+    if (!nonum) { if (h === 'h2') { c2++; c3 = c4 = 0; n = `${c2}`; } else if (h === 'h3') { c3++; c4 = 0; n = `${c2}.${c3}`; } else { c4++; n = `${c2}.${c3}.${c4}`; } }
+    const id = (attrs.match(/\bid="([^"]+)"/) || [])[1] || `sec-${++k}`;
+    entries.push({ h, n, id, text: text.replace(/<[^>]+>/g, '').trim() });
+    return /\bid="/.test(attrs) ? m : `<${h}${attrs} id="${id}">${text}</${h}>`;
+  });
+  const lis = entries.map(e => `<li class="${e.h}${e.n ? '' : ' nonum'}"><a href="#${e.id}"><span class="sn">${e.n}</span><span class="st">${esc(e.text)}</span><span class="pg" data-for="${e.id}"></span></a></li>`);
+  html = html.replace(/<nav class="sumario"([^>]*)>\s*<\/nav>/, `<nav class="sumario"$1><ol>\n${lis.join('\n')}\n</ol></nav>`);
+}
+
+// abstract length: NBR 6028:2021 asks 100–250 words in articles and 150–500 in academic work; IEEE 150–250;
+// APA up to 250; SIGGRAPH abstracts run ~150–250
+const academic = /<section class="(?:[^"]*\s)?(capa|folha-rosto)\b/.test(html);
 for (const m of html.matchAll(/<section class="(abstract|resumo)[^"]*"[^>]*>([\s\S]*?)<\/section>/g)) {
   const text = m[2].replace(/<h2[\s\S]*?<\/h2>/, '').replace(/<p class="keywords[\s\S]*?<\/p>/, '').replace(/<[^>]+>/g, ' ');
   const n = text.split(/\s+/).filter(w => /\w/.test(w)).length;
-  const [lo, hi] = STYLE === 'abnt' ? [100, 250] : [100, 300];
+  const [lo, hi] = { acm: [100, 300], abnt: academic ? [150, 500] : [100, 250], ieee: [150, 250], apa: [100, 250] }[STYLE];
   console.log(`  ${m[1]}: ${n} words`);
   if (n < lo || n > hi) warn.push(`${m[1]} has ${n} words (aim ${lo}–${hi})`);
 }

@@ -1,0 +1,116 @@
+/* paper-kit, profile "abnt": an article after the Brazilian norms.
+   Structure NBR 6022:2018; numbering NBR 6024:2012; abstract NBR 6028:2021; citations NBR 10520:2023;
+   references NBR 6023:2025. Page layout after NBR 14724:2011 (A4; margins 3 cm top and left, 2 cm bottom and
+   right; 12 pt text; 1.5 line spacing; smaller type and single spacing for long quotes, captions, sources and
+   references). A journal's own template wins over this sheet: check its author guidelines.
+   Sections are numbered by CSS; give a heading class="nonum" to skip it (Referências, Apêndice, Anexo).
+   Academic work (NBR 14724:2011, <article class="trabalho">): capa, folha de rosto, resumo, abstract and
+   sumário on pages of their own; pages counted from the folha de rosto and shown from the first page of the
+   text, top right, 2 cm from the top and right edges (CSS page margin boxes, Chrome 131+). */
+:root { --ink: #000; --mute: #444; --rule: #999; --accent: #1a4e8a; --paper: #eeeeea; }
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; color: var(--ink); font: 17px/1.5 "Times New Roman", Times, "Nimbus Roman", serif; }
+article { max-width: 780px; margin: 32px auto; padding: 56px 64px; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+a { color: var(--accent); }
+header { text-align: center; margin-bottom: 1.5em; }
+header p { text-align: center; text-indent: 0; }
+h1 { font-size: 1.15em; font-weight: bold; text-transform: uppercase; margin: 0 0 .2em; line-height: 1.4; }
+.title-en { font-size: 1em; font-weight: normal; text-transform: uppercase; margin: 0 0 1.2em; }
+.byline { margin: 0; text-align: right !important; }
+.affil { margin: 0; font-size: .85em; text-align: right !important; line-height: 1.2; }
+.pdf-link { font: .85em Arial, Helvetica, sans-serif; margin: 1em 0 0; text-align: center !important; }
+p { margin: 0; text-align: justify; text-indent: 1.25cm; hyphens: auto; }
+/* NBR 6024: the levels differ by type: 1 BOLD CAPS, 1.1 CAPS, 1.1.1 Bold, 1.1.1.1 plain, 1.1.1.1.1 italic */
+h2, h3, h4 { font-size: 1em; margin: 1.5em 0 .75em; break-after: avoid; line-height: 1.5; }
+h2 { font-weight: bold; text-transform: uppercase; }
+h3 { font-weight: normal; text-transform: uppercase; }
+h4 { font-weight: bold; }
+.body { counter-reset: h2; }
+.body h2:not(.nonum) { counter-increment: h2; counter-reset: h3; }
+.body h2:not(.nonum)::before { content: counter(h2) " "; }
+.body h3:not(.nonum) { counter-increment: h3; counter-reset: h4; }
+.body h3:not(.nonum)::before { content: counter(h2) "." counter(h3) " "; }
+.body h4:not(.nonum) { counter-increment: h4; }
+.body h4:not(.nonum)::before { content: counter(h2) "." counter(h3) "." counter(h4) " "; }
+h2.nonum { text-align: center; }
+/* resumo / abstract: one paragraph, no indent, single spacing; keywords after a blank line */
+.resumo, .abstract { margin: 1.2em 0; }
+.resumo h2, .abstract h2 { text-align: center; margin: 0 0 .8em; }
+.resumo p, .abstract p { text-indent: 0; line-height: 1.15; }
+.keywords { margin-top: 1em !important; }
+/* long quotations (more than three lines): 4 cm indent, smaller type, single spacing */
+blockquote { margin: 1.5em 0 1.5em 4cm; font-size: .83em; line-height: 1.15; text-align: justify; }
+blockquote p { text-indent: 0; }
+code, pre { font: .8em/1.3 "Courier New", Courier, monospace; }
+pre.listing { border: 1px solid var(--rule); padding: .5em .7em; white-space: pre-wrap; break-inside: avoid; margin: 1em 0; }
+.eq { text-align: center; margin: .8em 0; text-indent: 0; }
+ul, ol { margin: .3em 0 .3em 1.25cm; padding-left: 1em; }
+/* figures and tables: the label and title above, the source below, smaller type (NBR 14724; tables after IBGE) */
+figure { margin: 1.2em auto; break-inside: avoid; width: fit-content; max-width: 100%; }
+figure img { display: block; max-width: 100%; height: auto; margin: .3em auto; }
+figcaption.cap, caption { font-size: .83em; line-height: 1.15; text-align: center; caption-side: top; margin-bottom: .4em; }
+.fonte { font-size: .83em; line-height: 1.15; text-indent: 0; text-align: left; margin-top: .3em; }
+.tablewrap { margin: 1.2em auto; break-inside: avoid; width: fit-content; max-width: 100%; }
+table { border-collapse: collapse; font-size: .83em; line-height: 1.2; margin: 0 auto; }
+th, td { padding: .2em .6em; text-align: right; vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+table.text th, table.text td, th.l, td.l { text-align: left; }
+thead th { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+/* NBR 6023: references aligned left, single spacing, a blank line between them */
+.refs { padding-left: 0; margin-left: 0; list-style: none; }
+.refs li { text-align: left; line-height: 1.15; margin-bottom: 1.15em; overflow-wrap: anywhere; }
+.repro { font-size: .83em; border-top: 1px solid var(--rule); padding-top: .6em; margin-top: 1.5em; }
+.repro p { text-indent: 0; }
+
+/* ---- academic work (NBR 14724): pre-textual pages, sumário (NBR 6027) */
+.trabalho .capa, .trabalho .folha-rosto { text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 40em; margin-bottom: 3em; }
+.trabalho .capa p, .trabalho .folha-rosto p { text-indent: 0; text-align: center; }
+.trabalho .capa .inst { font-weight: bold; text-transform: uppercase; }
+.trabalho .titulo { font-weight: bold; text-transform: uppercase; }
+.trabalho .subtitulo { margin-top: -.2em; }
+.trabalho .natureza { width: 50%; margin-left: 50%; text-align: justify !important; line-height: 1.15; font-size: .83em; }
+.trabalho .orientador { width: 50%; margin-left: 50%; text-align: left !important; }
+.trabalho .resumo, .trabalho .abstract { margin: 3em 0; }
+.trabalho .resumo h2, .trabalho .abstract h2 { font-weight: bold; text-transform: uppercase; }
+.trabalho .resumo p, .trabalho .abstract p { line-height: 1.5; }
+.trabalho .pre-sumario h2 { text-align: center; text-transform: uppercase; }
+.sumario ol { list-style: none; margin: 0; padding: 0; }
+.sumario li { margin: 0; line-height: 1.5; }
+.sumario a { display: flex; align-items: baseline; color: inherit; text-decoration: none; }
+.sumario .sn { min-width: 3.2em; }
+.sumario .st { flex: 1; display: flex; align-items: baseline; }
+.sumario .st::after { content: ""; flex: 1; border-bottom: 1px dotted var(--ink); margin: 0 .4em .3em; }
+.sumario li.h2 { font-weight: bold; text-transform: uppercase; }
+.sumario li.h3 { text-transform: uppercase; }
+.sumario li.h4 { font-weight: bold; }
+.sumario li.nonum .sn { min-width: 0; }
+
+@media (max-width: 700px) {
+  body { font-size: 16px; }
+  article { margin: 0; padding: 24px 18px; box-shadow: none; }
+  blockquote { margin-left: 2em; }
+}
+
+@media print {
+  @page { size: A4; margin: 3cm 2cm 2cm 3cm; }
+  html { background: #fff; }
+  body { font-size: 12pt; line-height: 1.5; }
+  article { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+  .pdf-link { display: none; }
+  h1 { font-size: 12pt; }
+  blockquote, figcaption.cap, caption, .fonte, table, .refs li, .affil, .repro { font-size: 10pt; }
+  pre.listing { font-size: 9pt; }
+  a { color: inherit; text-decoration: none; }
+  /* academic work: one page for each pre-textual element; the page number shows from the text on */
+  .trabalho .capa { page: capa; min-height: 24.6cm; margin: 0; }
+  .trabalho .folha-rosto { page: pretextual; min-height: 24.6cm; margin: 0; }
+  .trabalho .resumo, .trabalho .abstract, .trabalho .pre-sumario { page: pretextual; break-before: page; margin: 0; }
+  .trabalho .body { page: textual; break-before: page; }
+  .trabalho .body > h2:not(.nonum) { break-before: page; }
+  .trabalho .body > h2:first-child { break-before: auto; }
+  .trabalho .body > h2.nonum { break-before: page; }
+}
+@page capa { counter-reset: page 0; }
+@page textual { @top-right { content: counter(page); vertical-align: top; padding-top: 1.55cm; font: 10pt "Times New Roman", Times, serif; } }

@@ -1,0 +1,71 @@
+/* paper-kit, profile "apa": a student or professional paper after the APA Publication Manual, 7th edition.
+   One column; US Letter, 1 in margins, Times New Roman 12 pt, double spacing, 0.5 in paragraph indent, page
+   number top right (paper-pdf.mjs). Headings are not numbered: level 1 centred bold, level 2 left bold, level 3
+   left bold italic. Figures and tables: "Figure 1" in bold, the title in italic on the next line, both above;
+   "Note." below. References: alphabetical, hanging indent 0.5 in, double spaced.
+   A project adds its own figure rules in local.css, linked after this file. */
+:root { --ink: #000; --mute: #444; --rule: #999; --accent: #2a5d8f; --paper: #efefec; }
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; color: var(--ink); font: 17px/2 "Times New Roman", Times, "Nimbus Roman", serif; }
+article { max-width: 780px; margin: 32px auto; padding: 56px 64px; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+a { color: var(--accent); }
+header { text-align: center; margin: 3em 0 2em; }
+header p { text-indent: 0; text-align: center; }
+h1 { font-size: 1em; font-weight: bold; margin: 0 0 1em; line-height: 2; }
+.byline, .affil { margin: 0; }
+.pdf-link { font: .85em Arial, Helvetica, sans-serif; margin: 1em 0 0; }
+p { margin: 0; text-indent: .5in; text-align: left; }
+h2, h3, h4 { font-size: 1em; margin: 0; line-height: 2; break-after: avoid; }
+h2 { font-weight: bold; text-align: center; }
+h3 { font-weight: bold; text-align: left; }
+h4 { font-weight: bold; font-style: italic; text-align: left; }
+/* the abstract: its own page in print, "Abstract" centred bold, one block paragraph */
+.abstract { margin: 2em 0; }
+.abstract h2 { text-align: center; }
+.abstract p { text-indent: 0; }
+.abstract .keywords { text-indent: .5in; }
+.abstract .keywords b { font-weight: normal; font-style: italic; }
+blockquote { margin: 0 0 0 .5in; }
+blockquote p { text-indent: 0; }
+code, pre { font: .85em/1.5 "Courier New", Courier, monospace; }
+pre.listing { white-space: pre-wrap; break-inside: avoid; margin: .5em 0; line-height: 1.3; }
+.eq { text-align: center; text-indent: 0; }
+ul, ol { margin: 0; padding-left: .9in; }
+figure { margin: 1em 0; break-inside: avoid; }
+figure img { display: block; max-width: 100%; height: auto; margin: .3em auto .3em 0; }
+figcaption.cap, caption { text-align: left; caption-side: top; line-height: 2; }
+.ftitle { display: block; font-style: italic; margin-bottom: .2em; }
+.fonte { text-indent: 0; line-height: 2; }
+.tablewrap { margin: 1em 0; break-inside: avoid; }
+table { border-collapse: collapse; line-height: 1.5; }
+th, td { padding: .15em .7em; text-align: center; vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+table.text th, table.text td, th.l, td.l { text-align: left; }
+thead th { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); font-weight: normal; }
+tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+.body h2.nonum { text-align: center; }
+.refs { padding-left: 0; margin: 0; list-style: none; }
+.refs li { padding-left: .5in; text-indent: -.5in; text-align: left; overflow-wrap: anywhere; }
+.repro { border-top: 1px solid var(--rule); margin-top: 1em; font-size: .9em; line-height: 1.5; }
+.repro p { text-indent: 0; }
+
+@media (max-width: 700px) {
+  body { font-size: 16px; line-height: 1.7; }
+  article { margin: 0; padding: 24px 18px; box-shadow: none; }
+  p { text-indent: 1.5em; }
+}
+
+@media print {
+  @page { size: letter; margin: 1in; }
+  html { background: #fff; }
+  body { font-size: 12pt; line-height: 2; }
+  article { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+  .pdf-link { display: none; }
+  header { margin-top: 2in; }
+  .abstract { break-before: page; break-after: page; margin: 0; }
+  .body > h2:first-child { break-before: avoid; }
+  .body h2.nonum.refs-head, .body h2.nonum:has(+ .refs) { break-before: page; }
+  table { font-size: 12pt; }
+  a { color: inherit; text-decoration: none; }
+}
