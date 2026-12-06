@@ -7,7 +7,7 @@ description: Write a technical paper about one of the user's projects (SIGGRAPH/
 
 A paper is an HTML page (one column on screen, the norm's layout in print) built from a source file, a reference
 list (CSL-JSON or BibTeX) and SVG figures drawn by a script that reads the project's own files. Headless Chrome prints it.
-Kit path: the folder this file is in (`~/.claude/skills/paper-kit` links to it). No dependencies beyond
+Kit path (`<kit>` below): `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, otherwise the folder this file is in. No dependencies beyond
 node, python3 and Chrome (131 or later); page review needs poppler (`pdftoppm`) or, on macOS, swift.
 
 | Tool | Does |
@@ -89,7 +89,7 @@ Helvetica heads in caps, numbered sections. Citations `[Sims 1994]`, `[Sims 1990
 `Sims [1994]`, `et al.` from three authors. References alphabetical: `Sims, K. 1994. Title. In Proceedings…,
 Publisher, pages. https://doi.org/…`; more than ten authors are cut to ten + et al. Caption `Figure 1:` below
 the figure, `Table 1:` above the table. A venue's current template (acmart) differs in detail; this profile
-is the 1990s proceedings look the user liked.
+is the 1990s proceedings look.
 
 **ABNT (profile `abnt`).** Editions in force (checked December 2026): NBR 6022:2018 (article structure),
 NBR 6023:2025 (references; replaced 2018 in May 2025), NBR 10520:2023 (citations), NBR 6024:2012 (numbering),

@@ -1,0 +1,11 @@
+{
+  "name": "paper-kit",
+  "displayName": "paper-kit",
+  "version": "1.0.0",
+  "description": "Technical papers from HTML in ACM/SIGGRAPH, IEEE, APA 7 and Brazilian ABNT (article or TCC): figures by script from the project's real data, references from CSL-JSON or BibTeX, PDF printed by headless Chrome, every page and number checked.",
+  "author": { "name": "saulofilho", "url": "https://github.com/saulofilho" },
+  "homepage": "https://github.com/saulofilho/paper-kit",
+  "repository": "https://github.com/saulofilho/paper-kit",
+  "license": "MIT",
+  "keywords": ["paper", "latex-free", "acm", "ieee", "apa", "abnt", "tcc", "pdf", "bibtex", "citations"]
+}

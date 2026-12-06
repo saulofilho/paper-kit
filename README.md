@@ -64,16 +64,49 @@ Rendering Using Data Parallel Computation, 1990); plus `ieee-conference`, `apa-p
 [APA](examples/sample/apa/paper.pdf) (5 pages), [ABNT article](examples/sample/abnt/paper.pdf) (3 pages) and
 [ABNT academic work](examples/sample/trabalho/paper.pdf) (10 pages). `make check` builds every template.
 
-## Install as a skill
+## Install
+
+As a Claude Code plugin, from this repository's marketplace:
+
+```bash
+claude plugin marketplace add saulofilho/paper-kit
+```
+
+```bash
+claude plugin install paper-kit@saulofilho-plugins
+```
+
+Inside a session the same is `/plugin marketplace add saulofilho/paper-kit`, then `/plugin install
+paper-kit@saulofilho-plugins`. Or, without the plugin system, as a personal skill from a clone:
 
 ```bash
 ln -s "$PWD" ~/.claude/skills/paper-kit
 ```
 
+Then ask Claude for a paper about the project in the current folder ("write an IEEE paper about this repo",
+"um TCC ABNT sobre este projeto"); the skill reads the repo, draws the figures, builds and checks the PDF.
+
+## What it runs
+
+Everything runs locally from the scripts in `tools/`, as readable source with no npm packages:
+- `build.mjs`, `bib.mjs`, `check-numbers.mjs` read and write files in the paper's folder only;
+- `paper-pdf.mjs` and `shot.mjs` start a headless Chrome (from `$CHROME` or the usual install paths) on a
+  temporary profile and load the paper's local HTML, or the URL you give `shot.mjs`;
+- `pdf-pages.mjs` calls poppler (`pdftoppm`, `pdftotext`, `pdfinfo`) or, on macOS, `swift pdf-pages.swift`;
+- `doi.mjs` is the only tool that uses the network: it fetches the DOIs you pass from `https://doi.org`
+  (CSL-JSON content negotiation);
+- `figures.py` is imported by the project's own figure script and writes SVG.
+
+Nothing is sent anywhere else, and no hooks, MCP servers or background processes are installed.
+
 ## Requirements
 
 node 18+, python3, Chrome 131+ (page margin boxes, for the ABNT academic work). To look at the pages:
 poppler (`apt install poppler-utils`, `brew install poppler`) anywhere, or swift on macOS.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
 
 ## Limits
 

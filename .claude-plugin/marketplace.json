@@ -1,0 +1,21 @@
+{
+  "name": "saulofilho-plugins",
+  "owner": {
+    "name": "saulofilho",
+    "url": "https://github.com/saulofilho"
+  },
+  "description": "saulofilho's Claude Code plugins: paper-kit, technical papers from HTML.",
+  "plugins": [
+    {
+      "name": "paper-kit",
+      "source": "./",
+      "description": "Technical papers from HTML in ACM, IEEE, APA 7 and ABNT, printed to PDF and checked page by page.",
+      "category": "productivity",
+      "tags": [
+        "writing",
+        "academic",
+        "pdf"
+      ]
+    }
+  ]
+}
