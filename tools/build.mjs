@@ -99,8 +99,14 @@ html = html.replace(/\[(!?)((?:-?@[\w:.\-]+(?:,\s*[^;\]]+)?)(?:;\s*@[\w:.\-]+(?:
     const one = p => STYLE === 'abnt' ? `${citeNarrative(p.r)} (${yearOf(p.r)}${loc(p)})` : `${citeNarrative(p.r)} [${yearOf(p.r)}${loc(p)}]`;
     return items.map(one).join(STYLE === 'abnt' ? ', ' : ', ');
   }
-  if (STYLE === 'abnt') return '(' + items.map(p => `${citeNames(p.r)}, ${yearOf(p.r)}${loc(p)}`).join('; ') + ')';
-  return '[' + items.map(p => `${citeNames(p.r)} ${yearOf(p.r)}${loc(p)}`).join('; ') + ']';
+  const groups = [];
+  for (const p of items) {
+    const g = groups.at(-1);
+    if (g && nameKey(g[0].r) === nameKey(p.r) && nameKey(p.r)) g.push(p); else groups.push([p]);
+  }
+  const years = g => g.map(p => `${yearOf(p.r)}${loc(p)}`).join(', ');
+  if (STYLE === 'abnt') return '(' + groups.map(g => `${citeNames(g[0].r)}, ${years(g)}`).join('; ') + ')';
+  return '[' + groups.map(g => `${citeNames(g[0].r)} ${years(g)}`).join('; ') + ']';
 });
 
 // ---------------------------------------------------------------- figures, tables
@@ -145,13 +151,15 @@ html = html.replace(/\[#([\w\-]+)\]/g, (m, id) => {
 });
 
 // ---------------------------------------------------------------- references
+const tidy = s => s.replace(/(?<!\.)\.((?:<\/[ib]>)?)\.(?!\.)/g, '.$1');
 function acmRef(r) {
   const A = authorsOf(r);
-  const names = A.map((a, i) => i === 0 ? `${esc(family(a))}, ${initials(a.given)}` : `${initials(a.given)} ${esc(family(a))}`);
-  const who = names.length > 1 ? names.slice(0, -1).join(', ') + ', and ' + names.at(-1) : (names[0] || '');
+  const cut = A.length > 10;
+  const names = (cut ? A.slice(0, 10) : A).map((a, i) => i === 0 ? `${esc(family(a))}, ${initials(a.given)}` : `${initials(a.given)} ${esc(family(a))}`);
+  const who = cut ? names.join(', ') + ', et al.' : names.length > 1 ? names.slice(0, -1).join(', ') + ', and ' + names.at(-1) : (names[0] || '');
   const t = esc(r.title || '');
   const c = r['container-title'] ? esc(r['container-title']) : '';
-  let s = `${who}${who ? ' ' : ''}${yearOf(r)}. `;
+  let s = `${who}${who && !who.endsWith('.') ? ' ' : who ? ' ' : ''}${yearOf(r)}. `.replace('n.d.. ', 'n.d. ');
   switch (r.type) {
     case 'book': s += `<i>${t}</i>.${r.edition ? ' ' + esc(r.edition) + ' ed.' : ''} ${esc(r.publisher || '')}.`; break;
     case 'article-journal': s += `${t}. <i>${c}</i> ${r.volume || ''}${r.issue ? ', ' + r.issue : ''}${r.page ? ', ' + pages(r.page) : ''}.`; break;
@@ -161,7 +169,7 @@ function acmRef(r) {
   }
   if (r.DOI) s += ` https://doi.org/${esc(r.DOI)}`;
   else if (r.URL) s += ` ${esc(r.URL.replace(/^https?:\/\//, ''))}`;
-  return s.replace(/\s+\./g, '.').replace(/ ,/g, ',');
+  return tidy(s.replace(/\s+\./g, '.').replace(/ ,/g, ','));
 }
 
 // NBR 6023: SOBRENOME, Prenome; ... Título em destaque. Local: Editora, ano.
@@ -188,7 +196,7 @@ function abntRef(r) {
     case 'paper-conference': {
       const ev = esc((r['event-title'] || r['container-title'] || '').toUpperCase());
       const evPlace = r['event-place'] ? ', ' + esc(r['event-place']) : '';
-      s += `${T}. <i>In</i>: ${ev}, ${yy}${evPlace}. <b>${esc(r['container-title'] || 'Proceedings')}</b> [...]. ${local}: ${ed}, ${yy}.${r.page ? ' p. ' + pages(r.page) + '.' : ''}`;
+      s += `${T}. <i>In</i>: ${ev}, ${year(r)}${evPlace}. <b>${esc(r['container-title'] || 'Proceedings')}</b> [...]. ${local}: ${ed}, ${yy}.${r.page ? ' p. ' + pages(r.page) + '.' : ''}`;
       break;
     }
     case 'chapter': {
@@ -208,12 +216,13 @@ function abntRef(r) {
     if (ac) s += ` Acesso em: ${ac[2] || ''} ${MES[(ac[1] || 1) - 1]} ${ac[0]}.`.replace('  ', ' ');
     else warn.push(`@${r.id}: URL with no "accessed" date (NBR 6023 asks for "Acesso em")`);
   }
-  return s.replace(/\.\./g, '.').replace(/\s{2,}/g, ' ');
+  return tidy(s.replace(/\s{2,}/g, ' '));
 }
 
 const list = [...cited].map(k => byId[k]).sort((a, b) => {
   const x = (nameKey(a) || a.title || '').localeCompare(nameKey(b) || b.title || '', STYLE === 'abnt' ? 'pt' : 'en');
-  return x || String(yearOf(a)).localeCompare(String(yearOf(b)));
+  const yk = r => /^\d/.test(String(yearOf(r))) ? String(yearOf(r)) : '9999';   // undated last
+  return x || yk(a).localeCompare(yk(b));
 });
 const fmt = STYLE === 'abnt' ? abntRef : acmRef;
 html = html.replace(/<ol class="refs"[^>]*>\s*<\/ol>/, `<ol class="refs">\n${list.map(r => `<li id="ref-${r.id}">${fmt(r)}</li>`).join('\n')}\n</ol>`);

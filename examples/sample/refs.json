@@ -1,0 +1,372 @@
+[
+ {
+  "id": "sims1994",
+  "type": "paper-conference",
+  "title": "Evolving virtual creatures",
+  "author": [
+   {
+    "family": "Sims",
+    "given": "Karl"
+   }
+  ],
+  "container-title": "Proceedings of the 21st Annual Conference on Computer Graphics and Interactive Techniques",
+  "publisher": "ACM",
+  "page": "15-22",
+  "issued": {
+   "date-parts": [
+    [
+     1994
+    ]
+   ]
+  },
+  "DOI": "10.1145/192161.192167",
+  "event-title": "21st Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH '94)",
+  "event-place": "Orlando",
+  "publisher-place": "New York"
+ },
+ {
+  "id": "sims1991",
+  "type": "paper-conference",
+  "title": "Artificial evolution for computer graphics",
+  "author": [
+   {
+    "family": "Sims",
+    "given": "Karl"
+   }
+  ],
+  "container-title": "Proceedings of the 18th Annual Conference on Computer Graphics and Interactive Techniques",
+  "publisher": "ACM",
+  "page": "319-328",
+  "issued": {
+   "date-parts": [
+    [
+     1991,
+     7
+    ]
+   ]
+  },
+  "DOI": "10.1145/122718.122752",
+  "event-title": "18th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH '91)",
+  "event-place": "Las Vegas",
+  "publisher-place": "New York"
+ },
+ {
+  "id": "sims1990",
+  "type": "paper-conference",
+  "title": "Particle animation and rendering using data parallel computation",
+  "author": [
+   {
+    "family": "Sims",
+    "given": "Karl"
+   }
+  ],
+  "container-title": "Proceedings of the 17th Annual Conference on Computer Graphics and Interactive Techniques",
+  "publisher": "ACM",
+  "page": "405-413",
+  "issued": {
+   "date-parts": [
+    [
+     1990,
+     9
+    ]
+   ]
+  },
+  "DOI": "10.1145/97879.97923",
+  "event-title": "17th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH '90)",
+  "event-place": "Dallas",
+  "publisher-place": "New York"
+ },
+ {
+  "id": "lehman2020",
+  "type": "article-journal",
+  "title": "The Surprising Creativity of Digital Evolution: A Collection of Anecdotes from the Evolutionary Computation and Artificial Life Research Communities",
+  "author": [
+   {
+    "family": "Lehman",
+    "given": "Joel"
+   },
+   {
+    "family": "Clune",
+    "given": "Jeff"
+   },
+   {
+    "family": "Misevic",
+    "given": "Dusan"
+   },
+   {
+    "family": "Adami",
+    "given": "Christoph"
+   },
+   {
+    "family": "Altenberg",
+    "given": "Lee"
+   },
+   {
+    "family": "Beaulieu",
+    "given": "Julie"
+   },
+   {
+    "family": "Bentley",
+    "given": "Peter J."
+   },
+   {
+    "family": "Bernard",
+    "given": "Samuel"
+   },
+   {
+    "family": "Beslon",
+    "given": "Guillaume"
+   },
+   {
+    "family": "Bryson",
+    "given": "David M."
+   },
+   {
+    "family": "Cheney",
+    "given": "Nick"
+   },
+   {
+    "family": "Chrabaszcz",
+    "given": "Patryk"
+   },
+   {
+    "family": "Cully",
+    "given": "Antoine"
+   },
+   {
+    "family": "Doncieux",
+    "given": "Stephane"
+   },
+   {
+    "family": "Dyer",
+    "given": "Fred C."
+   },
+   {
+    "family": "Ellefsen",
+    "given": "Kai Olav"
+   },
+   {
+    "family": "Feldt",
+    "given": "Robert"
+   },
+   {
+    "family": "Fischer",
+    "given": "Stephan"
+   },
+   {
+    "family": "Forrest",
+    "given": "Stephanie"
+   },
+   {
+    "family": "Fŕenoy",
+    "given": "Antoine"
+   },
+   {
+    "family": "Gagńe",
+    "given": "Christian"
+   },
+   {
+    "family": "Le Goff",
+    "given": "Leni"
+   },
+   {
+    "family": "Grabowski",
+    "given": "Laura M."
+   },
+   {
+    "family": "Hodjat",
+    "given": "Babak"
+   },
+   {
+    "family": "Hutter",
+    "given": "Frank"
+   },
+   {
+    "family": "Keller",
+    "given": "Laurent"
+   },
+   {
+    "family": "Knibbe",
+    "given": "Carole"
+   },
+   {
+    "family": "Krcah",
+    "given": "Peter"
+   },
+   {
+    "family": "Lenski",
+    "given": "Richard E."
+   },
+   {
+    "family": "Lipson",
+    "given": "Hod"
+   },
+   {
+    "family": "MacCurdy",
+    "given": "Robert"
+   },
+   {
+    "family": "Maestre",
+    "given": "Carlos"
+   },
+   {
+    "family": "Miikkulainen",
+    "given": "Risto"
+   },
+   {
+    "family": "Mitri",
+    "given": "Sara"
+   },
+   {
+    "family": "Moriarty",
+    "given": "David E."
+   },
+   {
+    "family": "Mouret",
+    "given": "Jean-Baptiste"
+   },
+   {
+    "family": "Nguyen",
+    "given": "Anh"
+   },
+   {
+    "family": "Ofria",
+    "given": "Charles"
+   },
+   {
+    "family": "Parizeau",
+    "given": "Marc"
+   },
+   {
+    "family": "Parsons",
+    "given": "David"
+   },
+   {
+    "family": "Pennock",
+    "given": "Robert T."
+   },
+   {
+    "family": "Punch",
+    "given": "William F."
+   },
+   {
+    "family": "Ray",
+    "given": "Thomas S."
+   },
+   {
+    "family": "Schoenauer",
+    "given": "Marc"
+   },
+   {
+    "family": "Schulte",
+    "given": "Eric"
+   },
+   {
+    "family": "Sims",
+    "given": "Karl"
+   },
+   {
+    "family": "Stanley",
+    "given": "Kenneth O."
+   },
+   {
+    "family": "Taddei",
+    "given": "François"
+   },
+   {
+    "family": "Tarapore",
+    "given": "Danesh"
+   },
+   {
+    "family": "Thibault",
+    "given": "Simon"
+   },
+   {
+    "family": "Watson",
+    "given": "Richard"
+   },
+   {
+    "family": "Weimer",
+    "given": "Westley"
+   },
+   {
+    "family": "Yosinski",
+    "given": "Jason"
+   }
+  ],
+  "container-title": "Artificial Life",
+  "publisher": "MIT Press",
+  "volume": "26",
+  "issue": "2",
+  "page": "274-306",
+  "issued": {
+   "date-parts": [
+    [
+     2020,
+     5
+    ]
+   ]
+  },
+  "DOI": "10.1162/artl_a_00319",
+  "ISSN": [
+   "1064-5462",
+   "1530-9185"
+  ],
+  "publisher-place": "Cambridge, MA"
+ },
+ {
+  "id": "sims1994b",
+  "type": "paper-conference",
+  "title": "Evolving 3D morphology and behavior by competition",
+  "author": [
+   {
+    "family": "Sims",
+    "given": "Karl"
+   }
+  ],
+  "container-title": "Artificial Life IV: Proceedings of the Fourth International Workshop on the Synthesis and Simulation of Living Systems",
+  "event-title": "4th International Workshop on the Synthesis and Simulation of Living Systems (Artificial Life IV)",
+  "event-place": "Cambridge, MA",
+  "editor": [
+   {
+    "family": "Brooks",
+    "given": "Rodney A."
+   },
+   {
+    "family": "Maes",
+    "given": "Pattie"
+   }
+  ],
+  "publisher": "MIT Press",
+  "publisher-place": "Cambridge, MA",
+  "page": "28-39",
+  "issued": {
+   "date-parts": [
+    [
+     1994
+    ]
+   ]
+  }
+ },
+ {
+  "id": "karlsims",
+  "type": "webpage",
+  "title": "Karl Sims",
+  "author": [
+   {
+    "family": "Sims",
+    "given": "Karl"
+   }
+  ],
+  "URL": "https://www.karlsims.com/",
+  "accessed": {
+   "date-parts": [
+    [
+     2026,
+     12,
+     6
+    ]
+   ]
+  }
+ }
+]

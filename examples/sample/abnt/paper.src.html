@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="paper-style" content="abnt">
+<title>Três formas de um artigo técnico</title>
+<link rel="stylesheet" href="paper.css">
+</head>
+<body>
+<article>
+<header>
+  <h1>Três formas de um artigo técnico: uma leitura de Karl Sims</h1>
+  <p class="title-en">Three shapes of a technical paper: a reading of Karl Sims</p>
+  <p class="byline">Amostra do paper-kit<a href="#nota-autor">*</a></p>
+  <p class="affil" id="nota-autor">* Página de teste do perfil ABNT.</p>
+  <p class="pdf-link"><a href="paper.pdf">PDF</a></p>
+</header>
+
+<section class="resumo">
+  <h2 class="nonum">Resumo</h2>
+  <p>Um artigo técnico tem forma antes de ter assunto. Esta amostra lê três artigos de Karl Sims e dá nome à forma de
+  cada um: um sistema descrito parte por parte, um método levado a vários domínios com uma galeria de resultados, e
+  uma técnica escrita como uma pequena linguagem e depois tornada rápida. Os três têm entre oito e dez páginas. Eles
+  diferem mais no uso das figuras: o artigo de 1991 tem 21 legendas, cerca do dobro dos outros dois, porque a galeria
+  é o resultado. O paper-kit transforma cada forma em modelo, imprime o artigo a partir de HTML com o Chrome sem
+  interface e formata citações e referências no estilo da ACM ou nas normas da ABNT usadas aqui. A amostra serve
+  para testar o kit: citações, números de figura, tabela e referências foram produzidos pelo build.</p>
+  <p class="keywords"><b>Palavras-chave:</b> redação técnica; estrutura de artigo; SIGGRAPH; ABNT.</p>
+</section>
+
+<section class="abstract">
+  <h2 class="nonum">Abstract</h2>
+  <p>A technical paper has a shape before it has a subject. This sample reads three papers by Karl Sims and names
+  the shape of each: a system described part by part, one method carried across several domains with a gallery of
+  results, and a technique written as a small language and then made fast. The three are between eight and ten
+  pages long. They differ most in their use of figures: the 1991 paper has 21 captions, about twice as many as the
+  other two, because the gallery is the result. paper-kit turns each shape into a template, prints the paper from
+  HTML with headless Chrome and formats citations and references in the ACM style or in the ABNT norms used here.</p>
+  <p class="keywords"><b>Keywords:</b> technical writing; paper structure; SIGGRAPH; ABNT.</p>
+</section>
+
+<div class="body">
+<h2>Introdução</h2>
+<p>[!@sims1994] descreve criaturas evoluídas em oito páginas; o artigo do mesmo autor sobre competição
+[@sims1994b] trata de tema próximo para outro público. Lidos lado a lado, os artigos mostram que o roteiro é
+escolhido conforme o que o trabalho produziu. A lista de artigos está no site do autor [@karlsims], e um trabalho
+posterior reuniu as surpresas que esses sistemas produzem [@lehman2020, p. 280-281].</p>
+<blockquote><p>Esta é uma citação longa de teste, com mais de três linhas, que deve aparecer com recuo de quatro
+centímetros da margem esquerda, em letra menor e espaçamento simples, como pede a norma de apresentação de citações
+para trechos transcritos que ultrapassam três linhas no texto (Amostra, 2026, p. 1).</p></blockquote>
+
+<h2>As três formas</h2>
+<h3>Sistema</h3>
+<p>Partes, depois como as partes se combinam, depois resultados [@sims1994].</p>
+<h3>Método e galeria</h3>
+<p>Uma ideia num caso simples, depois em casos mais ricos, cada um com imagens [@sims1991]. A galeria é a
+evidência, por isso há muitas figuras ([#fig-count]).</p>
+<figure id="fig-count" data-source="dados da pesquisa (2026).">
+  <img src="../fig/figures-per-paper.svg" alt="Gráfico de barras: legendas de figura por artigo">
+  <figcaption>Legendas de figura em cada artigo, por ano</figcaption>
+</figure>
+<h3>Técnica</h3>
+<p>Uma lista de operações, uma subseção para cada, depois o trabalho de calculá-las depressa e exemplos com nome
+[@sims1990; @sims1991].</p>
+
+<h2>Resultados</h2>
+<p>A [#tab-shapes] traz as contagens.</p>
+<table id="tab-shapes" data-source="dados da pesquisa (2026).">
+  <caption>Páginas e legendas de figura dos três artigos</caption>
+  <thead><tr><th>Artigo</th><th class="l">Forma</th><th>Páginas</th><th>Figuras</th></tr></thead>
+  <tbody>
+    <tr><td>[!@sims1990]</td><td class="l">técnica</td><td>9</td><td>10</td></tr>
+    <tr><td>[!@sims1991]</td><td class="l">método e galeria</td><td>10</td><td>21</td></tr>
+    <tr><td>[!@sims1994]</td><td class="l">sistema</td><td>8</td><td>11</td></tr>
+  </tbody>
+</table>
+
+<h2>Considerações finais</h2>
+<p>Escolha a forma pelo que o trabalho produziu: partes, uma galeria ou uma técnica rápida.</p>
+
+<h2 class="nonum">Referências</h2>
+<ol class="refs"></ol>
+</div>
+</article>
+</body>
+</html>

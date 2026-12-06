@@ -51,9 +51,12 @@ await ev('document.fonts.ready.then(() => Promise.all([...document.images].map(i
 await sleep(300);
 const broken = await ev('[...document.images].filter(i => !i.naturalWidth).map(i => i.getAttribute("src"))');
 const numbers = !args.includes('--no-page-numbers');
-const pdf = await send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true,
-  displayHeaderFooter: numbers, headerTemplate: '<span></span>',
-  footerTemplate: '<div style="font:8px Helvetica,Arial,sans-serif;width:100%;text-align:center;color:#666"><span class="pageNumber"></span></div>' });
+// acm: centred at the foot; abnt (NBR 14724): top right corner, inside the 3 cm top margin
+const style = await ev('document.documentElement.dataset.style || "acm"');
+const num = s => `<div style="font:${s};width:100%;padding:${style === 'abnt' ? '1.55cm' : '0'} 2cm 0 3cm;color:#333;text-align:${style === 'abnt' ? 'right' : 'center'}"><span class="pageNumber"></span></div>`;
+const pdf = await send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true, displayHeaderFooter: numbers,
+  headerTemplate: style === 'abnt' ? num('10px Times,serif') : '<span></span>',
+  footerTemplate: style === 'abnt' ? '<span></span>' : '<div style="font:8px Helvetica,Arial,sans-serif;width:100%;text-align:center;color:#666"><span class="pageNumber"></span></div>' });
 if (!pdf.result) { console.error('printToPDF failed: ' + JSON.stringify(pdf.error)); done(1); }
 const buf = Buffer.from(pdf.result.data, 'base64');
 fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="paper-style" content="abnt">
+<title>Título: subtítulo</title>
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="local.css">
+</head>
+<!-- Modelo "abnt-artigo": artigo técnico ou científico segundo a NBR 6022:2018.
+     Pré-textuais: título (e subtítulo) na língua do texto; título em outro idioma; autor e afiliação;
+       resumo na língua do texto + palavras-chave; resumo em outro idioma + palavras-chave (NBR 6028:2021:
+       100 a 250 palavras em artigos, parágrafo único, verbo na voz ativa e terceira pessoa).
+     Textuais: introdução, desenvolvimento (seções numeradas, NBR 6024), considerações finais.
+     Pós-textuais: referências (obrigatório), glossário, apêndices, anexos, agradecimentos (opcionais).
+     Citações (NBR 10520:2023): [@chave] -> (Sobrenome, 2024); [@chave, p. 15] -> (Sobrenome, 2024, p. 15);
+       [!@chave] -> Sobrenome (2024). Citação direta com mais de três linhas: <blockquote>.
+     Figuras e tabelas: legenda acima ("Figura 1 – ..."), fonte abaixo (data-source="..."); o build numera.
+     A revista escolhida pode ter modelo próprio: as normas dela valem antes desta folha. Apague estes comentários. -->
+<body>
+<article>
+<header>
+  <h1>Título do artigo: subtítulo</h1>
+  <p class="title-en">Title of the article: subtitle</p>
+  <p class="byline">Nome Completo do Autor<a href="#nota-autor">*</a></p>
+  <p class="affil" id="nota-autor">* Afiliação, cidade, país. E-mail ou ORCID.</p>
+  <p class="pdf-link"><a href="paper.pdf">PDF</a></p>
+</header>
+
+<section class="resumo">
+  <h2 class="nonum">Resumo</h2>
+  <p><!-- Objetivo, método, resultados e conclusões, num só parágrafo. --></p>
+  <p class="keywords"><b>Palavras-chave:</b> termo um; termo dois; termo três.</p>
+</section>
+
+<section class="abstract">
+  <h2 class="nonum">Abstract</h2>
+  <p><!-- The same abstract in English. --></p>
+  <p class="keywords"><b>Keywords:</b> term one; term two; term three.</p>
+</section>
+
+<div class="body">
+<h2>Introdução</h2>
+<p><!-- Tema, problema, objetivo, justificativa. Trabalho anterior: [@chave]. --></p>
+
+<h2>Referencial teórico</h2>
+<p></p>
+
+<h2>Método</h2>
+<h3>Materiais</h3>
+<p></p>
+<h3>Procedimentos</h3>
+<p>Ver [#fig-fluxo].</p>
+<figure id="fig-fluxo" data-source="elaborada pelo autor.">
+  <img src="fig/fluxo.svg" alt="">
+  <figcaption>Etapas do método</figcaption>
+</figure>
+
+<h2>Resultados e discussão</h2>
+<p>Ver [#tab-resultados].</p>
+<table id="tab-resultados" data-source="dados da pesquisa.">
+  <caption>O que foi medido</caption>
+  <thead><tr><th>Caso</th><th>Valor</th></tr></thead>
+  <tbody><tr><td>a</td><td>1</td></tr></tbody>
+</table>
+
+<h2>Considerações finais</h2>
+<p></p>
+
+<h2 class="nonum">Referências</h2>
+<ol class="refs"></ol>
+
+<h2 class="nonum">Agradecimentos</h2>
+<p></p>
+
+<div class="repro">
+  <p><b>Como reproduzir este artigo.</b> <!-- os comandos que refazem figuras, números e PDF. --></p>
+</div>
+</div>
+</article>
+</body>
+</html>
