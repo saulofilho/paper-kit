@@ -8,6 +8,8 @@ Technical papers from HTML, in four norms:
   journal article or as an academic work (TCC, monografia, dissertação, tese) with capa, folha de rosto and a
   sumário whose page numbers come from the printed PDF.
 
+Site: [saulofilho.github.io/paper-kit](https://saulofilho.github.io/paper-kit/) (from `docs/`).
+
 Built from the GERMINATE, COLD CASE and ACID ENGINEER papers. No LaTeX and no packages: node, python3, Chrome.
 
 It is also a Claude Code skill: [SKILL.md](SKILL.md) holds the process (facts from the repo, figures by

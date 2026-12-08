@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paper-kit · Technical papers from HTML, no LaTeX</title>
+<meta name="description" content="paper-kit writes technical papers from HTML in ACM/SIGGRAPH, IEEE, APA 7 and the Brazilian ABNT norms, prints them to PDF with headless Chrome and checks every page and number. A Claude Code plugin.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="top" aria-label="Site">
+  <a class="logo" href="#">paper-kit</a>
+  <a href="#norms">Norms</a>
+  <a href="#samples">Samples</a>
+  <a href="#markup">Markup</a>
+  <a href="#tools">Tools</a>
+  <a href="#install">Install</a>
+  <a href="https://github.com/saulofilho/paper-kit">GitHub</a>
+</nav>
+
+<main>
+  <div class="meta">
+    <span>Index</span>
+    <span>Technical papers from HTML, no LaTeX</span>
+    <span>Claude Code plugin · MIT</span>
+  </div>
+
+  <p class="lede">paper-kit writes a technical paper about a project from the project itself: numbers read from its files,
+    figures drawn by a script from its data, citations and references formatted by the norm, the PDF printed by headless
+    Chrome. Then it looks at every page and checks every number against the records. <em>Four norms, one source:
+    ACM&nbsp;SIGGRAPH, IEEE, APA&nbsp;7 and the Brazilian ABNT, as an article or as an academic work with capa,
+    folha de rosto and sumário. Node, Python and Chrome; no packages.</em></p>
+
+  <div class="filter" role="group" aria-label="Filter by norm">
+    <span class="label">Filter</span>
+    <button type="button" aria-pressed="true" data-f="all">All</button>
+    <button type="button" aria-pressed="false" data-f="acm">ACM</button>
+    <button type="button" aria-pressed="false" data-f="ieee">IEEE</button>
+    <button type="button" aria-pressed="false" data-f="apa">APA</button>
+    <button type="button" aria-pressed="false" data-f="abnt">ABNT</button>
+  </div>
+
+  <!-- norms -->
+  <div class="head" id="norms"><span>Norms</span><span>By profile</span></div>
+  <ul class="rows norms">
+    <li><a class="row" href="#s-acm" data-n="acm" data-peek="img/acm-1.jpg">
+      <span class="code">PK–A</span><span class="title">ACM / SIGGRAPH</span>
+      <span>English · Letter · two columns</span><span>[Sims 1994]</span><span class="end">1 page sample</span></a></li>
+    <li><a class="row" href="#s-ieee" data-n="ieee" data-peek="img/ieee-1.jpg">
+      <span class="code">PK–B</span><span class="title">IEEE conference</span>
+      <span>English · Letter · two columns</span><span>[1], [2]–[4]</span><span class="end">1 page sample</span></a></li>
+    <li><a class="row" href="#s-apa" data-n="apa" data-peek="img/apa-1.jpg">
+      <span class="code">PK–C</span><span class="title">APA 7</span>
+      <span>English · Letter · double spaced</span><span>(Sims, 1994)</span><span class="end">5 page sample</span></a></li>
+    <li><a class="row" href="#s-abnt" data-n="abnt" data-peek="img/abnt-1.jpg">
+      <span class="code">PK–D</span><span class="title">ABNT artigo</span>
+      <span>Portuguese · A4 · NBR 6022</span><span>(Sims, 1994)</span><span class="end">3 page sample</span></a></li>
+    <li><a class="row" href="#s-trabalho" data-n="abnt" data-peek="img/trabalho-1.jpg">
+      <span class="code">PK–E</span><span class="title">ABNT trabalho acadêmico</span>
+      <span>Portuguese · A4 · NBR 14724</span><span>TCC, dissertação, tese</span><span class="end">10 page sample</span></a></li>
+  </ul>
+
+  <!-- samples -->
+  <div class="head" id="samples"><span>Samples</span><span>One source, five prints · <code>make sample</code></span></div>
+
+  <section class="case" id="s-acm" data-n="acm">
+    <div class="cols">
+      <h3>ACM / SIGGRAPH</h3>
+      <div class="text">
+        <p>The 1990s SIGGRAPH proceedings look: Times body, Helvetica heads in capitals, two columns, captions below
+          figures and above tables, references alphabetical with the DOI.</p>
+        <p>Three templates follow three papers by Karl Sims, one per shape a paper takes: a system described part by
+          part (1994), one method carried across a gallery of cases (1991), a technique made fast (1990).</p>
+        <p class="dim">Citations <code>[Sims 1994]</code>, <code>[Sims 1990, 1991]</code>, narrative <code>Sims [1994]</code>;
+          et al. from three authors.</p>
+      </div>
+      <dl><dt>Profile</dt><dd>acm</dd><dt>Page</dt><dd>US Letter</dd><dt>Numbers</dt><dd>Foot, centred</dd><dt>Templates</dt><dd>system, method-gallery, technique</dd><dt>Pages</dt><dd>1</dd></dl>
+    </div>
+    <div class="strip-head"><span>01 <b>Pages</b></span><span>1 item</span></div>
+    <div class="strip">
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/acm/paper.pdf"><img src="img/acm-1.jpg" alt="ACM sample, page 1" loading="lazy"></a>
+    </div>
+  </section>
+
+  <section class="case" id="s-ieee" data-n="ieee">
+    <div class="cols">
+      <h3>IEEE conference</h3>
+      <div class="text">
+        <p>The IEEE conference template: two columns, references numbered in the order they are first cited, runs of
+          numbers joined, tables numbered in roman numerals with the caption above.</p>
+        <p class="dim">Citations <code>[1]</code>, <code>[1, p. 15]</code>, <code>[2]–[4]</code>; abstract 150–250 words.</p>
+      </div>
+      <dl><dt>Profile</dt><dd>ieee</dd><dt>Page</dt><dd>US Letter</dd><dt>Numbers</dt><dd>Foot, centred</dd><dt>Template</dt><dd>ieee-conference</dd><dt>Pages</dt><dd>1</dd></dl>
+    </div>
+    <div class="strip-head"><span>02 <b>Pages</b></span><span>1 item</span></div>
+    <div class="strip">
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/ieee/paper.pdf"><img src="img/ieee-1.jpg" alt="IEEE sample, page 1" loading="lazy"></a>
+    </div>
+  </section>
+
+  <section class="case" id="s-apa" data-n="apa">
+    <div class="cols">
+      <h3>APA 7</h3>
+      <div class="text">
+        <p>The APA 7 student and professional paper: title page, abstract on its own page, one column, double spaced,
+          page number at the top right, references with hanging indent on a new page.</p>
+        <p class="dim">Citations <code>(Sims, 1994)</code>, narrative <code>Sims (1994)</code>, authors joined with &amp;;
+          undated works as n.d.</p>
+      </div>
+      <dl><dt>Profile</dt><dd>apa</dd><dt>Page</dt><dd>US Letter</dd><dt>Numbers</dt><dd>Top right</dd><dt>Template</dt><dd>apa-paper</dd><dt>Pages</dt><dd>5</dd></dl>
+    </div>
+    <div class="strip-head"><span>03 <b>Pages</b></span><span>5 items</span></div>
+    <div class="strip">
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/apa/paper.pdf"><img src="img/apa-1.jpg" alt="APA sample, page 1" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/apa/paper.pdf"><img src="img/apa-2.jpg" alt="APA sample, page 2" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/apa/paper.pdf"><img src="img/apa-3.jpg" alt="APA sample, page 3" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/apa/paper.pdf"><img src="img/apa-4.jpg" alt="APA sample, page 4" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/apa/paper.pdf"><img src="img/apa-5.jpg" alt="APA sample, page 5" loading="lazy"></a>
+    </div>
+  </section>
+
+  <section class="case" id="s-abnt" data-n="abnt">
+    <div class="cols">
+      <h3>ABNT artigo</h3>
+      <div class="text">
+        <p>A Brazilian journal article after NBR 6022:2018: Portuguese, A4, margins 3 cm top and left, 12 pt at 1.5
+          spacing, the abstract in Portuguese and English, figures titled above with the source below.</p>
+        <p>References follow NBR 6023:2025 (title of the whole work in bold, <code>In:</code> for parts, standards,
+          laws, reports and software each with their own form), citations NBR 10520:2023.</p>
+        <p class="dim">Checked against university and library guides; a journal's own template comes first.</p>
+      </div>
+      <dl><dt>Profile</dt><dd>abnt</dd><dt>Page</dt><dd>A4</dd><dt>Numbers</dt><dd>Top right, 2 cm</dd><dt>Template</dt><dd>abnt-artigo</dd><dt>Pages</dt><dd>3</dd></dl>
+    </div>
+    <div class="strip-head"><span>04 <b>Pages</b></span><span>3 items</span></div>
+    <div class="strip">
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/abnt/paper.pdf"><img src="img/abnt-1.jpg" alt="ABNT article sample, page 1" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/abnt/paper.pdf"><img src="img/abnt-2.jpg" alt="ABNT article sample, page 2" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/abnt/paper.pdf"><img src="img/abnt-3.jpg" alt="ABNT article sample, page 3" loading="lazy"></a>
+    </div>
+  </section>
+
+  <section class="case" id="s-trabalho" data-n="abnt">
+    <div class="cols">
+      <h3>ABNT trabalho acadêmico</h3>
+      <div class="text">
+        <p>A TCC, monografia, dissertação or tese after NBR 14724:2011: capa, folha de rosto, resumo and abstract each on
+          its own page, every primary section on a new page.</p>
+        <p>Pages are counted from the folha de rosto and shown from the text. The sumário's page numbers come from the
+          printed PDF itself: the paper is printed once, its outline is read, the numbers are written in, and it is
+          printed again.</p>
+      </div>
+      <dl><dt>Profile</dt><dd>abnt</dd><dt>Page</dt><dd>A4</dd><dt>Numbers</dt><dd>Top right, from the text</dd><dt>Template</dt><dd>abnt-trabalho</dd><dt>Pages</dt><dd>10</dd></dl>
+    </div>
+    <div class="strip-head"><span>05 <b>Pages</b></span><span>10 items</span></div>
+    <div class="strip">
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/trabalho/paper.pdf"><img src="img/trabalho-1.jpg" alt="Academic work sample, capa" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/trabalho/paper.pdf"><img src="img/trabalho-2.jpg" alt="Academic work sample, folha de rosto" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/trabalho/paper.pdf"><img src="img/trabalho-3.jpg" alt="Academic work sample, page 3" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/trabalho/paper.pdf"><img src="img/trabalho-4.jpg" alt="Academic work sample, page 4" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/trabalho/paper.pdf"><img src="img/trabalho-5.jpg" alt="Academic work sample, page 5" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/trabalho/paper.pdf"><img src="img/trabalho-6.jpg" alt="Academic work sample, page 6" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/trabalho/paper.pdf"><img src="img/trabalho-7.jpg" alt="Academic work sample, page 7" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/trabalho/paper.pdf"><img src="img/trabalho-8.jpg" alt="Academic work sample, page 8" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/trabalho/paper.pdf"><img src="img/trabalho-9.jpg" alt="Academic work sample, page 9" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/trabalho/paper.pdf"><img src="img/trabalho-10.jpg" alt="Academic work sample, page 10" loading="lazy"></a>
+    </div>
+  </section>
+
+  <!-- markup -->
+  <div class="head" id="markup"><span>Markup</span><span>Write once · the build gives each norm</span></div>
+  <ul class="rows marks">
+    <li class="row th"><span></span><span>Write</span><span>ACM</span><span>IEEE</span><span>APA</span><span>ABNT</span></li>
+    <li class="row"><span class="code">M–1</span><code>[@sims1994]</code><span data-l="ACM">[Sims 1994]</span><span data-l="IEEE">[1]</span><span data-l="APA">(Sims, 1994)</span><span data-l="ABNT">(Sims, 1994)</span></li>
+    <li class="row"><span class="code">M–2</span><code>[@sims1994, p. 15]</code><span data-l="ACM">[Sims 1994, p. 15]</span><span data-l="IEEE">[1, p. 15]</span><span data-l="APA">(Sims, 1994, p. 15)</span><span data-l="ABNT">(Sims, 1994, p. 15)</span></li>
+    <li class="row"><span class="code">M–3</span><code>[!@sims1994]</code><span data-l="ACM">Sims [1994]</span><span data-l="IEEE">Sims [1]</span><span data-l="APA">Sims (1994)</span><span data-l="ABNT">Sims (1994)</span></li>
+    <li class="row"><span class="code">M–4</span><code>[#fig-tree]</code><span data-l="ACM">Figure 2</span><span data-l="IEEE">Fig. 2</span><span data-l="APA">Figure 2</span><span data-l="ABNT">Figura 2</span></li>
+    <li class="row"><span class="code">M–5</span><code>{{cpu.wasm_pct}}</code><span class="span">the value from fig/numbers.json, in every norm</span></li>
+  </ul>
+
+  <!-- tools -->
+  <div class="head" id="tools"><span>Tools</span><span>tools/ · readable source, no npm packages</span></div>
+  <ul class="rows tools">
+    <li class="row"><span class="code">T–01</span><span class="title">build.mjs</span><span>Citations, figure and table numbers and captions, the reference list, the sumário, abstract length; copies the norm's stylesheet beside the page.</span></li>
+    <li class="row"><span class="code">T–02</span><span class="title">paper-pdf.mjs</span><span>Prints with the CSS page size and the norm's page numbers; an academic work twice, to put the pages in the sumário. Reports pages, broken images and script errors.</span></li>
+    <li class="row"><span class="code">T–03</span><span class="title">check-numbers.mjs</span><span>Lists every decimal in the text that the figure data and the project's logs do not hold. Exit 1.</span></li>
+    <li class="row"><span class="code">T–04</span><span class="title">pdf-pages.mjs</span><span>Renders pages to PNG to look at them, prints the text, or finds blank column feet where a figure jumped a page. Poppler anywhere, PDFKit on a Mac.</span></li>
+    <li class="row"><span class="code">T–05</span><span class="title">figures.py</span><span>SVG helpers for figures drawn from the project's own data: bars, lines, nice axes, the numbers file.</span></li>
+    <li class="row"><span class="code">T–06</span><span class="title">bib.mjs</span><span>BibTeX and BibLaTeX to CSL-JSON, as Google Scholar, Overleaf and Zotero export them.</span></li>
+    <li class="row"><span class="code">T–07</span><span class="title">doi.mjs</span><span>Adds references by DOI from doi.org. The only tool that uses the network.</span></li>
+    <li class="row"><span class="code">T–08</span><span class="title">shot.mjs</span><span>Screenshots a page, or the box around a selector, for figures of the project's own interface.</span></li>
+  </ul>
+
+  <!-- install -->
+  <div class="head" id="install"><span>Install</span><span>Claude Code · or any shell</span></div>
+  <ol class="cmds">
+    <li><span class="n">01</span><div><code>claude plugin marketplace add saulofilho/paper-kit</code><button class="copy" type="button">Copy</button></div></li>
+    <li><span class="n">02</span><div><code>claude plugin install paper-kit@saulofilho-plugins</code><button class="copy" type="button">Copy</button>
+      <p>Then ask for a paper about the project in the current folder: “write an IEEE paper about this repo”, “um TCC ABNT sobre este projeto”.</p></div></li>
+    <li><span class="n">03</span><div><code>node tools/build.mjs docs/paper/paper.src.html &amp;&amp; node tools/paper-pdf.mjs docs/paper/index.html paper.pdf</code><button class="copy" type="button">Copy</button>
+      <p>Without Claude: node 18+, python3, Chrome 131+; poppler or swift to look at the pages.</p></div></li>
+  </ol>
+</main>
+
+<img class="peek" alt="" aria-hidden="true">
+
+<footer>
+  <div><span style="display:block">paper-kit</span><span class="l">Technical papers from HTML.<br>ACM, IEEE, APA 7, ABNT.</span></div>
+  <div><span class="l">Index</span><a href="#norms">Norms</a><a href="#samples">Samples</a><a href="#markup">Markup</a><a href="#tools">Tools</a><a href="#install">Install</a></div>
+  <div><span class="l">Source</span><a href="https://github.com/saulofilho/paper-kit">GitHub</a><a href="https://github.com/saulofilho/paper-kit/blob/main/SKILL.md">SKILL.md</a><a href="https://github.com/saulofilho/paper-kit/blob/main/README.md">README</a></div>
+  <div><span class="l">Elsewhere</span><a href="https://code.claude.com/docs/en/discover-plugins">Claude Code plugins</a><a href="https://github.com/saulofilho/paper-kit/blob/main/LICENSE">MIT License</a></div>
+  <div class="colophon"><span>© 2026 saulofilho</span><span>Set in Inter Tight</span></div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
