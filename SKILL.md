@@ -65,7 +65,8 @@ work) becomes the table of contents with page numbers.
    that did not fit and left blank space; move the figure earlier or shrink it in `local.css`. (APA and the ABNT
    academic work break pages on purpose: the title page, the pre-textual pages, the page before a new chapter or
    the references are reported too; judge those by eye.) Then
-   `node <kit>/tools/pdf-pages.mjs <pdf> <scratch>/pages 1.4` and read each PNG.
+   `node <kit>/tools/pdf-pages.mjs <pdf> <scratch>/pages 1.4` and read each PNG (in economy mode, below, only
+  some pages).
    Checklist: overlapping or cut labels; odd axis ticks; captions split from figures; code wider than the
    column; text tables right-aligned (use `class="l"`); widowed headings; empty pages; a figure that is
    too small to read; page numbers where the norm puts them (ACM and IEEE foot centre; APA top right;
@@ -78,6 +79,35 @@ work) becomes the table of contents with page numbers.
 9. **Ship.** Link the paper from the README and the project site. Stage only your own files; if other sessions
    have uncommitted edits in a file you touched, stage your hunk alone (`git hash-object -w` +
    `git update-index --cacheinfo`). Commit only when the user asks; follow the project's branch rules.
+
+## Economy mode
+
+Use it when the user asks for a cheaper run or says their usage is running low, and for short papers. The
+paper's standard does not drop; what changes is what is read into context. Reading page images is the most
+expensive step, then reading whole source files, then rewriting the paper source.
+
+- **Two sessions, not one.** Session 1 does steps 1–4 and writes `docs/paper/NOTES.md`: the norm and shape, every
+  number with the file it came from, the figure list, the reference keys. Session 2 starts fresh from NOTES.md
+  and the template, and does steps 5–9 without re-reading the repo. A long conversation re-sends its whole
+  history on every turn, so a fresh session for the writing is cheaper than continuing.
+- **Step 2, facts.** Read the README, the plan and the test summary. Search the source for the constants you need
+  (`grep -n`) instead of reading whole files; never read lockfiles, generated or vendored code. Run the tests
+  with output to a file and read only the summary lines (`tail`, `grep -E 'passed|failed|ms'`); cite that file
+  with `check-numbers --source`.
+- **Step 3, figures.** Two or three figures, from the `figures.py` helpers. A screenshot only when the interface
+  is the point of the paper.
+- **Step 5, writing.** Target length: ACM or IEEE 4 pages, APA and ABNT article the minimum the content needs.
+  Write the source in one pass from the template; later changes are targeted replacements, never a rewrite of
+  the whole file.
+- **Step 6, build.** Read only the warnings: `build.mjs ... | grep warn`.
+- **Step 7, pages: text first.** `pdf-pages.mjs <pdf> --gaps` and `pdf-pages.mjs <pdf> --text` cover blank space,
+  page count, a heading left as the last line of a page, captions on the page of their figure, and the sumário
+  numbers against the page each heading falls on. Render images at scale 1 (`pdf-pages.mjs <pdf> <dir> 1`) and
+  open only the pages `--gaps` named, the pages with a figure or a wide table, and the first page (title block,
+  page number position). After a fix, re-check only the pages it moved.
+- **Step 8** is already text; run it as usual.
+
+Say at the end which checks ran by text and which pages were looked at, so the user knows what was not seen.
 
 Never open a file for writing before reading it (`open(p,'w').write(f(open(p).read()))` empties it first):
 read into a variable, then write.

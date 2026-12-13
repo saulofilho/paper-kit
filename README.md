@@ -14,6 +14,9 @@ Built from the GERMINATE, COLD CASE and ACID ENGINEER papers. No LaTeX and no pa
 
 It is also a Claude Code skill: [SKILL.md](SKILL.md) holds the process (facts from the repo, figures by
 script, build, print, page-by-page review, number check).
+Ask for economy mode ("paper in economy mode", "estou com poucos tokens") and it splits the work into two
+sessions with notes between them, reads sources by search, and checks pages by text, opening only the page images
+that need eyes.
 
 ## Use
 
