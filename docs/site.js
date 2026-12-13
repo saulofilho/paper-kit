@@ -42,3 +42,18 @@ const seen = new IntersectionObserver(es => {
   }
 }, { rootMargin: '-45% 0px -50% 0px' });
 links.forEach((a, id) => { const el = document.getElementById(id); if (el) seen.observe(el); });
+
+// colour variations: cycle Paper -> Ink -> Cream -> Blue -> Orange -> Green, remembered between visits
+const COLORS = ['paper', 'ink', 'cream', 'blue', 'orange', 'green'];
+const sw = document.querySelector('.swatch');
+const show = c => {
+  if (c === 'paper') delete document.documentElement.dataset.color; else document.documentElement.dataset.color = c;
+  sw.querySelector('span').textContent = c[0].toUpperCase() + c.slice(1);
+};
+show(document.documentElement.dataset.color || 'paper');
+sw.addEventListener('click', () => {
+  const now = document.documentElement.dataset.color || 'paper';
+  const next = COLORS[(COLORS.indexOf(now) + 1) % COLORS.length];
+  show(next);
+  try { localStorage.setItem('pk-color', next); } catch {}
+});
