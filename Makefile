@@ -2,8 +2,8 @@
 # The gap check runs where pages are not broken on purpose: APA (title page, abstract, references) and the ABNT
 # academic work (one page per pre-textual element, each primary section on a new page) break pages by rule.
 
-SAMPLES = acm abnt ieee apa trabalho
-GAPS = acm abnt ieee
+SAMPLES = acm abnt ieee apa trabalho sbc
+GAPS = acm abnt ieee sbc
 
 sample:
 	python3 examples/sample/figures.py

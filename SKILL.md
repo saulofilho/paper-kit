@@ -1,6 +1,6 @@
 ---
 name: paper-kit
-description: Write a technical paper about one of the user's projects (SIGGRAPH/ACM, IEEE conference, APA 7, or the Brazilian ABNT norms: article or academic work/TCC), with figures drawn by script from the project's real data, printed to PDF from HTML, and checked page by page. Use when the user asks for a paper, artigo, TCC, monografia, technical paper, "paper like Karl Sims", an ABNT, IEEE or APA paper, or a PDF write-up of a project's method and results.
+description: Write a technical paper about one of the user's projects (SIGGRAPH/ACM, IEEE conference, APA 7, the SBC template for Brazilian computing events, or the Brazilian ABNT norms: article or academic work/TCC), with figures drawn by script from the project's real data, printed to PDF from HTML, and checked page by page. Use when the user asks for a paper, artigo, TCC, monografia, technical paper, "paper like Karl Sims", an ABNT, SBC, IEEE or APA paper, or a PDF write-up of a project's method and results.
 ---
 
 # paper-kit
@@ -21,7 +21,7 @@ node, python3 and Chrome (131 or later); page review needs poppler (`pdftoppm`) 
 | `tools/shot.mjs <url\|file> <out.png> [--selector css] [--scale 2] [--eval js]` | screenshots a page or the box around the elements a selector matches, for figures of the project's own UI |
 | `tools/doi.mjs <refs.json> <doi>...` | adds references from doi.org as CSL-JSON |
 | `tools/figures.py` | SVG helpers: `Fig`, `bars`, `lines`, `nice_axis`, `save_numbers` |
-| `templates/*.src.html` | `system`, `method-gallery`, `technique` (ACM, after three Sims papers); `ieee-conference`; `apa-paper`; `abnt-artigo` (NBR 6022); `abnt-trabalho` (NBR 14724: TCC, monografia, dissertação, tese) |
+| `templates/*.src.html` | `system`, `method-gallery`, `technique` (ACM, after three Sims papers); `ieee-conference`; `apa-paper`; `sbc-artigo` (SBC events); `abnt-artigo` (NBR 6022); `abnt-trabalho` (NBR 14724: TCC, monografia, dissertação, tese) |
 
 Source markup: `[@key]`, `[@key, p. 15]`, `[@a; @b]` parenthetical; `[!@key]` narrative; `[#id]` for
 `<figure id>` / `<table id>`; `<ol class="refs"></ol>` is filled; `<h2 class="nonum">` skips numbering;
@@ -33,7 +33,8 @@ work) becomes the table of contents with page numbers.
 ## Process
 
 1. **Choose the norm and the shape.** Ask only if the user has not said: ACM/SIGGRAPH (English, Letter, two
-   columns), IEEE conference (English, Letter, two columns, numbered references), APA 7 (English, Letter, one
+   columns), IEEE conference (English, Letter, two columns, numbered references), SBC (English or Portuguese, A4, one column: `sbc-artigo` for SBES, SBSeg, SBBD, WebMedia, SBGames and the
+   other SBC events), APA 7 (English, Letter, one
    column, double spaced), or ABNT (Portuguese, A4, one column: `abnt-artigo` for a journal article,
    `abnt-trabalho` for a TCC or thesis). A venue's or institution's own template comes first. For ACM and IEEE,
    pick the shape from what the work produced:
@@ -57,7 +58,7 @@ work) becomes the table of contents with page numbers.
    has `number` "NBR 6023"; a law has `note` (the ementa), `container-title` (Diário Oficial), `section`, the
    full date in `issued`). Fix publisher metadata by eye: capitals, ordinal typos, missing place, event name.
 5. **Write** `docs/paper/paper.src.html` from the template. Abstract first (ACM 150–250 words; IEEE 150–250;
-   APA up to 250; ABNT article 100–250 and academic work 150–500, one paragraph, plus the English abstract). Introduction ends with checkable contributions. Every section
+   APA up to 250; SBC up to 10 lines each, about 140 words; ABNT article 100–250 and academic work 150–500, one paragraph, plus the English abstract). Introduction ends with checkable contributions. Every section
    says what was measured and how. Limitations are honest. End with "Reproducing this paper": the commands.
    Project accents go in `local.css` (e.g. `:root{--accent:#b0141c}` and figure sizes), never in the profile.
 6. **Build and print.**
@@ -163,6 +164,18 @@ centred bold, 2 left bold, 3 left bold italic. Citations `(Sims, 1994)`, `(Sims 
 References alphabetical, hanging indent: `Sims, K. (1994). Title. In <i>Proceedings</i> (pp. 15–22). ACM.
 https://doi.org/…`; up to 20 authors with `&`, then `…` and the last; "n.d." works before dated ones.
 `Figure 1` bold and the title in italic above the figure; `Note.` below.
+
+**SBC (profile `sbc`).** From the SBC's own template (sbc-template.sty 2017 and sbc.bst, in
+`modelosparapublicaodeartigos.zip` on sbc.org.br, checked December 2026). A4, margins 3.5 cm top, 2.5 cm bottom,
+3 cm sides; no page numbers, headers or footers. Times 12 pt, 6 pt before paragraphs, 1.27 cm indent except the
+first paragraph of a section. Title 16 pt bold; authors 12 pt bold on one line; e-mails Courier 10 pt. Abstract
+(and Resumo in a Portuguese paper, `lang="pt-BR"`) inline after a bold label, 0.8 cm in on both sides, at most
+10 lines each, on the first page. Sections `1.` 13 pt bold, `1.1.` 12 pt bold. Citations `[Knuth 1984]`,
+`[Boulic and Renault 1991]`, `[Smith et al. 1999]` from three authors, several works `[Knuth 1984, Sims 1991]`,
+narrative `Knuth [1984]`. References (apalike): `Knuth, D. E. (1984). <i>The TeX Book</i>. Addison-Wesley, 15th
+edition.`; `In Editor, A., editor, <i>Book</i>, pages 555–566. Publisher.`; every author listed. Captions
+Helvetica 10 pt bold, `Figure 1.` below, `Table 1.` above (Figura/Tabela in Portuguese). The kit adds the DOI or
+URL at the end of a reference, which sbc.bst leaves out; the event's page limit comes first.
 
 ## Adding a norm
 

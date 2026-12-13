@@ -32,8 +32,8 @@
 
   <p class="lede">paper-kit writes a technical paper about a project from the project itself: numbers read from its files,
     figures drawn by a script from its data, citations and references formatted by the norm, the PDF printed by headless
-    Chrome. Then it looks at every page and checks every number against the records. <em>Four norms, one source:
-    ACM&nbsp;SIGGRAPH, IEEE, APA&nbsp;7 and the Brazilian ABNT, as an article or as an academic work with capa,
+    Chrome. Then it looks at every page and checks every number against the records. <em>Five norms, one source:
+    ACM&nbsp;SIGGRAPH, IEEE, APA&nbsp;7, the SBC template and the Brazilian ABNT, as an article or as an academic work with capa,
     folha de rosto and sumário. Node, Python and Chrome; no packages.</em></p>
 
   <div class="filter" role="group" aria-label="Filter by norm">
@@ -42,6 +42,7 @@
     <button type="button" aria-pressed="false" data-f="acm">ACM</button>
     <button type="button" aria-pressed="false" data-f="ieee">IEEE</button>
     <button type="button" aria-pressed="false" data-f="apa">APA</button>
+    <button type="button" aria-pressed="false" data-f="sbc">SBC</button>
     <button type="button" aria-pressed="false" data-f="abnt">ABNT</button>
   </div>
 
@@ -57,11 +58,14 @@
     <li><a class="row" href="#s-apa" data-n="apa" data-peek="img/apa-1.jpg">
       <span class="code">PK–C</span><span class="title">APA 7</span>
       <span>English · Letter · double spaced</span><span>(Sims, 1994)</span><span class="end">5 page sample</span></a></li>
+    <li><a class="row" href="#s-sbc" data-n="sbc" data-peek="img/sbc-1.jpg">
+      <span class="code">PK–D</span><span class="title">SBC</span>
+      <span>English or Portuguese · A4</span><span>[Knuth 1984]</span><span class="end">3 page sample</span></a></li>
     <li><a class="row" href="#s-abnt" data-n="abnt" data-peek="img/abnt-1.jpg">
-      <span class="code">PK–D</span><span class="title">ABNT artigo</span>
+      <span class="code">PK–E</span><span class="title">ABNT artigo</span>
       <span>Portuguese · A4 · NBR 6022</span><span>(Sims, 1994)</span><span class="end">3 page sample</span></a></li>
     <li><a class="row" href="#s-trabalho" data-n="abnt" data-peek="img/trabalho-1.jpg">
-      <span class="code">PK–E</span><span class="title">ABNT trabalho acadêmico</span>
+      <span class="code">PK–F</span><span class="title">ABNT trabalho acadêmico</span>
       <span>Portuguese · A4 · NBR 14724</span><span>TCC, dissertação, tese</span><span class="end">10 page sample</span></a></li>
   </ul>
 
@@ -124,6 +128,28 @@
     </div>
   </section>
 
+  <section class="case" id="s-sbc" data-n="sbc">
+    <div class="cols">
+      <h3>SBC</h3>
+      <div class="text">
+        <p>The Sociedade Brasileira de Computação template, used by SBES, SBSeg, SBBD, WebMedia, SBGames and the
+          other SBC events: A4, one column, Times 12 pt, no page numbers, abstract and resumo inline after a bold
+          label, sections numbered "1." and "1.1.".</p>
+        <p>Citations and references follow the template's own sbc.bst: names and year in brackets, references with
+          the year in parentheses and every author listed. Captions in Helvetica 10 pt bold.</p>
+        <p class="dim">Citations <code>[Knuth 1984]</code>, <code>[Boulic and Renault 1991]</code>, <code>[Smith et al. 1999]</code>;
+          checked against the template in the SBC's own download. The sample is in Portuguese.</p>
+      </div>
+      <dl><dt>Profile</dt><dd>sbc</dd><dt>Page</dt><dd>A4</dd><dt>Numbers</dt><dd>None</dd><dt>Template</dt><dd>sbc-artigo</dd><dt>Pages</dt><dd>3</dd></dl>
+    </div>
+    <div class="strip-head"><span>04 <b>Pages</b></span><span>3 items</span></div>
+    <div class="strip">
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/sbc/paper.pdf"><img src="img/sbc-1.jpg" alt="SBC sample, page 1" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/sbc/paper.pdf"><img src="img/sbc-2.jpg" alt="SBC sample, page 2" loading="lazy"></a>
+      <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/sbc/paper.pdf"><img src="img/sbc-3.jpg" alt="SBC sample, page 3" loading="lazy"></a>
+    </div>
+  </section>
+
   <section class="case" id="s-abnt" data-n="abnt">
     <div class="cols">
       <h3>ABNT artigo</h3>
@@ -136,7 +162,7 @@
       </div>
       <dl><dt>Profile</dt><dd>abnt</dd><dt>Page</dt><dd>A4</dd><dt>Numbers</dt><dd>Top right, 2 cm</dd><dt>Template</dt><dd>abnt-artigo</dd><dt>Pages</dt><dd>3</dd></dl>
     </div>
-    <div class="strip-head"><span>04 <b>Pages</b></span><span>3 items</span></div>
+    <div class="strip-head"><span>05 <b>Pages</b></span><span>3 items</span></div>
     <div class="strip">
       <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/abnt/paper.pdf"><img src="img/abnt-1.jpg" alt="ABNT article sample, page 1" loading="lazy"></a>
       <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/abnt/paper.pdf"><img src="img/abnt-2.jpg" alt="ABNT article sample, page 2" loading="lazy"></a>
@@ -156,7 +182,7 @@
       </div>
       <dl><dt>Profile</dt><dd>abnt</dd><dt>Page</dt><dd>A4</dd><dt>Numbers</dt><dd>Top right, from the text</dd><dt>Template</dt><dd>abnt-trabalho</dd><dt>Pages</dt><dd>10</dd></dl>
     </div>
-    <div class="strip-head"><span>05 <b>Pages</b></span><span>10 items</span></div>
+    <div class="strip-head"><span>06 <b>Pages</b></span><span>10 items</span></div>
     <div class="strip">
       <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/trabalho/paper.pdf"><img src="img/trabalho-1.jpg" alt="Academic work sample, capa" loading="lazy"></a>
       <a href="https://github.com/saulofilho/paper-kit/blob/main/examples/sample/trabalho/paper.pdf"><img src="img/trabalho-2.jpg" alt="Academic work sample, folha de rosto" loading="lazy"></a>
@@ -174,11 +200,11 @@
   <!-- markup -->
   <div class="head" id="markup"><span>Markup</span><span>Write once · the build gives each norm</span></div>
   <ul class="rows marks">
-    <li class="row th"><span></span><span>Write</span><span>ACM</span><span>IEEE</span><span>APA</span><span>ABNT</span></li>
-    <li class="row"><span class="code">M–1</span><code>[@sims1994]</code><span data-l="ACM">[Sims 1994]</span><span data-l="IEEE">[1]</span><span data-l="APA">(Sims, 1994)</span><span data-l="ABNT">(Sims, 1994)</span></li>
-    <li class="row"><span class="code">M–2</span><code>[@sims1994, p. 15]</code><span data-l="ACM">[Sims 1994, p. 15]</span><span data-l="IEEE">[1, p. 15]</span><span data-l="APA">(Sims, 1994, p. 15)</span><span data-l="ABNT">(Sims, 1994, p. 15)</span></li>
-    <li class="row"><span class="code">M–3</span><code>[!@sims1994]</code><span data-l="ACM">Sims [1994]</span><span data-l="IEEE">Sims [1]</span><span data-l="APA">Sims (1994)</span><span data-l="ABNT">Sims (1994)</span></li>
-    <li class="row"><span class="code">M–4</span><code>[#fig-tree]</code><span data-l="ACM">Figure 2</span><span data-l="IEEE">Fig. 2</span><span data-l="APA">Figure 2</span><span data-l="ABNT">Figura 2</span></li>
+    <li class="row th"><span></span><span>Write</span><span>ACM</span><span>IEEE</span><span>APA</span><span>SBC</span><span>ABNT</span></li>
+    <li class="row"><span class="code">M–1</span><code>[@sims1994]</code><span data-l="ACM">[Sims 1994]</span><span data-l="IEEE">[1]</span><span data-l="APA">(Sims, 1994)</span><span data-l="SBC">[Sims 1994]</span><span data-l="ABNT">(Sims, 1994)</span></li>
+    <li class="row"><span class="code">M–2</span><code>[@sims1994, p. 15]</code><span data-l="ACM">[Sims 1994, p. 15]</span><span data-l="IEEE">[1, p. 15]</span><span data-l="APA">(Sims, 1994, p. 15)</span><span data-l="SBC">[Sims 1994, p. 15]</span><span data-l="ABNT">(Sims, 1994, p. 15)</span></li>
+    <li class="row"><span class="code">M–3</span><code>[!@sims1994]</code><span data-l="ACM">Sims [1994]</span><span data-l="IEEE">Sims [1]</span><span data-l="APA">Sims (1994)</span><span data-l="SBC">Sims [1994]</span><span data-l="ABNT">Sims (1994)</span></li>
+    <li class="row"><span class="code">M–4</span><code>[#fig-tree]</code><span data-l="ACM">Figure 2</span><span data-l="IEEE">Fig. 2</span><span data-l="APA">Figure 2</span><span data-l="SBC">Figure / Figura 2</span><span data-l="ABNT">Figura 2</span></li>
     <li class="row"><span class="code">M–5</span><code>{{cpu.wasm_pct}}</code><span class="span">the value from fig/numbers.json, in every norm</span></li>
   </ul>
 

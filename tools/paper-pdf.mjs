@@ -23,12 +23,13 @@ const style = await c.ev('document.documentElement.dataset.style || "acm"');
 const academic = await c.ev('!!document.querySelector("article.trabalho")');
 // Page numbers, where each norm puts them:
 //   acm, ieee: centred at the foot;  abnt (NBR 14724): top right, 2 cm from the top and right edges;
-//   apa: top right, in the 1 in header margin;  abnt academic work: by its own CSS (@page textual).
+//   apa: top right, in the 1 in header margin;  abnt academic work: by its own CSS (@page textual);
+//   sbc: none ("Page numbers must be suppressed").
 const top = { abnt: ['1.55cm 2cm 0 0', '10px Times,serif'], apa: ['1.27cm 2.54cm 0 0', '12px Times,serif'] }[style];
 const header = top ? `<div style="font:${top[1]};width:100%;padding:${top[0]};color:#000;text-align:right"><span class="pageNumber"></span></div>` : '<span></span>';
 const footer = top ? '<span></span>' : '<div style="font:8px Helvetica,Arial,sans-serif;width:100%;text-align:center;color:#666"><span class="pageNumber"></span></div>';
 const print = outline => c.send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true,
-  displayHeaderFooter: numbers && !academic, headerTemplate: header, footerTemplate: footer, generateDocumentOutline: outline });
+  displayHeaderFooter: numbers && !academic && style !== 'sbc', headerTemplate: header, footerTemplate: footer, generateDocumentOutline: outline });
 
 // ---- the PDF's outline: [{ title, page }] in document order (Chrome writes plain, uncompressed outline objects)
 function pdfString(s) {

@@ -1,9 +1,10 @@
 # paper-kit
 
-Technical papers from HTML, in four norms:
+Technical papers from HTML, in five norms:
 - the 1990s **ACM SIGGRAPH** proceedings look (English, Letter, two columns);
 - an **IEEE** conference paper (two columns, numbered references);
 - **APA 7** (one column, double spaced, title page);
+- the **SBC** template for Brazilian computing events (SBES, SBSeg, WebMedia…; English or Portuguese, A4);
 - the Brazilian **ABNT** norms (Portuguese, A4: NBR 6022, 6023:2025, 10520:2023, 6024, 6027, 6028, 14724), as a
   journal article or as an academic work (TCC, monografia, dissertação, tese) with capa, folha de rosto and a
   sumário whose page numbers come from the printed PDF.
@@ -21,7 +22,7 @@ that need eyes.
 ## Use
 
 Start a paper in a project (from its root; templates: `system`, `method-gallery`, `technique`, `ieee-conference`,
-`apa-paper`, `abnt-artigo`, `abnt-trabalho`):
+`apa-paper`, `sbc-artigo`, `abnt-artigo`, `abnt-trabalho`):
 
 ```bash
 node ../paper-kit/tools/new.mjs ieee-conference
@@ -54,13 +55,13 @@ names pages where a figure jumped ahead and left a blank column foot. `node tool
 
 The source is HTML with five markups the build resolves:
 
-| Write | ACM gives | IEEE gives | APA gives | ABNT gives |
-|---|---|---|---|---|
-| `[@sims1994]` | [Sims 1994] | [1] | (Sims, 1994) | (Sims, 1994) |
-| `[@sims1994, p. 15]` | [Sims 1994, p. 15] | [1, p. 15] | (Sims, 1994, p. 15) | (Sims, 1994, p. 15) |
-| `[!@sims1994]` | Sims [1994] | Sims [1] | Sims (1994) | Sims (1994) |
-| `[#fig-tree]` | Figure 2 | Fig. 2 | Figure 2 | Figura 2 |
-| `{{cpu.wasm_pct}}` | the value from `fig/numbers.json` | the same | the same | the same |
+| Write | ACM gives | IEEE gives | APA gives | SBC gives | ABNT gives |
+|---|---|---|---|---|---|
+| `[@sims1994]` | [Sims 1994] | [1] | (Sims, 1994) | [Sims 1994] | (Sims, 1994) |
+| `[@sims1994, p. 15]` | [Sims 1994, p. 15] | [1, p. 15] | (Sims, 1994, p. 15) | [Sims 1994, p. 15] | (Sims, 1994, p. 15) |
+| `[!@sims1994]` | Sims [1994] | Sims [1] | Sims (1994) | Sims [1994] | Sims (1994) |
+| `[#fig-tree]` | Figure 2 | Fig. 2 | Figure 2 | Figure 2 / Figura 2 | Figura 2 |
+| `{{cpu.wasm_pct}}` | the value from `fig/numbers.json` | the same | the same | the same | the same |
 
 `<ol class="refs"></ol>` becomes the reference list (only what is cited), from `refs.json` (CSL-JSON, the
 format Zotero and doi.org export) or `refs.bib` (BibTeX, as Google Scholar and Overleaf export).
@@ -69,14 +70,15 @@ chapters, theses, reports, standards (NBR, ISO), laws, software and web pages ea
 
 Templates in `templates/` follow three papers by Karl Sims: `system` (Evolving Virtual Creatures, 1994),
 `method-gallery` (Artificial Evolution for Computer Graphics, 1991), `technique` (Particle Animation and
-Rendering Using Data Parallel Computation, 1990); plus `ieee-conference`, `apa-paper`, `abnt-artigo` and
-`abnt-trabalho`.
+Rendering Using Data Parallel Computation, 1990); plus `ieee-conference`, `apa-paper`, `sbc-artigo`,
+`abnt-artigo` and `abnt-trabalho`.
 
 ## Sample
 
 `make sample` builds [examples/sample](examples/sample) in every norm and checks it:
 [ACM](examples/sample/acm/paper.pdf) (1 page), [IEEE](examples/sample/ieee/paper.pdf) (1 page),
-[APA](examples/sample/apa/paper.pdf) (5 pages), [ABNT article](examples/sample/abnt/paper.pdf) (3 pages) and
+[APA](examples/sample/apa/paper.pdf) (5 pages), [SBC](examples/sample/sbc/paper.pdf) (3 pages, in Portuguese),
+[ABNT article](examples/sample/abnt/paper.pdf) (3 pages) and
 [ABNT academic work](examples/sample/trabalho/paper.pdf) (10 pages). `make check` builds every template.
 
 ## Install

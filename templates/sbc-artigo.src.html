@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="paper-style" content="sbc">
+<title>Paper Title</title>
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="local.css">
+</head>
+<!-- Template "sbc-artigo": a paper for an SBC event (SBES, SBSeg, SBBD, WebMedia, SBGames...) after the SBC
+     template (sbc-template.sty 2017): A4, one column, Times 12 pt, no page numbers.
+     English or Portuguese. A Portuguese paper sets <html lang="pt-BR">, gets "Figura"/"Tabela", and puts a
+     <section class="resumo"> with <h2 class="nonum">Resumo</h2> after the abstract; both on the first page,
+     at most 10 lines each (about 140 words).
+     Citations: [@knuth84] -> [Knuth 1984]; [@a; @b] -> [Knuth 1984, Boulic and Renault 1991];
+     three or more authors -> [Smith et al. 1999]; [!@key] -> Knuth [1984]; [@key, p. 15] -> [Knuth 1984, p. 15].
+     Sections are numbered "1." and "1.1." by the profile. Captions: "Figure 1." below the figure, "Table 1." above
+     the table, Helvetica 10 pt bold. The event's page limit comes first. Delete these comments. -->
+<body>
+<article>
+<header>
+  <h1>Paper Title in Title Case</h1>
+  <p class="byline">Author One<sup>1</sup>, Author Two<sup>2</sup></p>
+  <p class="affil"><sup>1</sup>Department – University<br>Street, number – City – State – Country</p>
+  <p class="affil"><sup>2</sup>Organization – City – Country</p>
+  <p class="email">{one,two}@example.org</p>
+  <p class="pdf-link"><a href="paper.pdf">PDF</a></p>
+</header>
+
+<section class="abstract">
+  <h2 class="nonum">Abstract</h2>
+  <p><!-- Up to 10 lines: the problem, what was built or measured, the main result as a number. --></p>
+</section>
+
+<div class="body">
+<h2>Introduction</h2>
+<p><!-- The problem and why it matters; earlier work [@key]. The first paragraph of a section has no indent. --></p>
+<p><!-- What this paper contributes, as claims a reader can check. --></p>
+
+<h2>Related Work</h2>
+<p></p>
+
+<h2>Method</h2>
+<h3>Setup</h3>
+<p>See [#fig-setup].</p>
+<figure id="fig-setup">
+  <img src="fig/setup.svg" alt="">
+  <figcaption>What the figure shows.</figcaption>
+</figure>
+
+<h2>Results</h2>
+<p>[#tab-results] lists the measurements.</p>
+<table id="tab-results">
+  <caption>What was measured</caption>
+  <thead><tr><th class="l">Case</th><th>Value</th></tr></thead>
+  <tbody><tr><td class="l">a</td><td>1</td></tr></tbody>
+</table>
+
+<h2>Conclusion</h2>
+<p></p>
+
+<h2 class="nonum">Acknowledgments</h2>
+<p></p>
+
+<h2 class="nonum">References</h2>
+<ol class="refs"></ol>
+</div>
+</article>
+</body>
+</html>
