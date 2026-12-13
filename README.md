@@ -20,6 +20,16 @@ that need eyes.
 
 ## Use
 
+Start a paper in a project (from its root; templates: `system`, `method-gallery`, `technique`, `ieee-conference`,
+`apa-paper`, `abnt-artigo`, `abnt-trabalho`):
+
+```bash
+node ../paper-kit/tools/new.mjs ieee-conference
+```
+
+It writes `docs/paper/` with the template, `refs.json`, `paper_figures.py`, `NOTES.md` and a Makefile;
+`make -C docs/paper` then runs everything below. By hand:
+
 ```bash
 node tools/build.mjs docs/paper/paper.src.html
 ```

@@ -15,6 +15,7 @@ node, python3 and Chrome (131 or later); page review needs poppler (`pdftoppm`) 
 | `tools/build.mjs <src.html> [-o index.html] [--refs refs.json\|refs.bib] [--style acm\|abnt\|ieee\|apa]` | citations, figure/table numbers and captions, reference list, sumário, abstract length; copies `profiles/<style>/paper.css` beside the output |
 | `tools/paper-pdf.mjs <index.html> <out.pdf>` | prints with the CSS page size and the norm's page numbers; an ABNT academic work twice, to put the pages in the sumário; reports pages, broken images, script errors |
 | `tools/pdf-pages.mjs <pdf> <dir> [scale]` / `--text` / `--gaps [%]` | renders pages to PNG to look at them; prints the text; or reports blank column feet and bands (a figure that jumped a page), exit 1. Poppler anywhere; `pdf-pages.swift` (same arguments, PDFKit) on a Mac without it |
+| `tools/new.mjs <template> [dir]` | starts a paper in a project (default `docs/paper`): the template, `refs.json`, `local.css`, `paper_figures.py`, `NOTES.md`, placeholder figures and a Makefile whose `make` runs figures → build → pdf → checks; keeps existing files unless `--force` |
 | `tools/bib.mjs <refs.bib>` | BibTeX/BibLaTeX → CSL-JSON (build.mjs also reads a `.bib` directly) |
 | `tools/check-numbers.mjs <index.html> [--source log]... [--ints]` | lists every decimal in the text that `fig/numbers.json` and the `--source` files do not hold (rounding allowed), exit 1 |
 | `tools/shot.mjs <url\|file> <out.png> [--selector css] [--scale 2] [--eval js]` | screenshots a page or the box around the elements a selector matches, for figures of the project's own UI |
@@ -42,7 +43,9 @@ work) becomes the table of contents with page numbers.
 2. **Collect facts from the repo, not from memory.** Read the README, plan, source constants, test logs, build
    outputs, git log. Write down each number with the file it came from. Measure what is missing (run the build,
    the tests, the device logs) instead of estimating. A claim that no record supports is softened or cut.
-3. **Figures by script.** `docs/paper/figures.py` (or `tools/paper_figures.py`) imports `figures.py` from the kit,
+   Start the folder with `node <kit>/tools/new.mjs <template>` (from the project root); it writes `NOTES.md` for
+   these facts.
+3. **Figures by script.** `docs/paper/paper_figures.py` (never `figures.py`: it would shadow the kit's module) imports `figures.py` from the kit,
    reads the project's files, writes `docs/paper/fig/*.svg` and `fig/numbers.json`. No hand-drawn numbers.
    One column ≈ 340 px wide; a wide figure ≈ 680 px. One accent colour + grey.
    Screenshots of the project's own interface: `node <kit>/tools/shot.mjs <url> fig/x.png --selector '<css>'`
@@ -60,7 +63,8 @@ work) becomes the table of contents with page numbers.
 6. **Build and print.**
    `node <kit>/tools/build.mjs docs/paper/paper.src.html && node <kit>/tools/paper-pdf.mjs docs/paper/index.html docs/paper/<name>-paper.pdf`
    Fix every `warn:` line (missing keys, uncited references, abstract length, URL without access date).
-   Add a `paper` target to the project's Makefile that runs figures → build → pdf → check-numbers → --gaps.
+   `new.mjs` wrote `docs/paper/Makefile` for this (`make -C docs/paper`); put the logs and files the text quotes
+   in its `SOURCES`.
 7. **Look at every page.** First `node <kit>/tools/pdf-pages.mjs <pdf> --gaps`: a page it names has a figure
    that did not fit and left blank space; move the figure earlier or shrink it in `local.css`. (APA and the ABNT
    academic work break pages on purpose: the title page, the pre-textual pages, the page before a new chapter or
